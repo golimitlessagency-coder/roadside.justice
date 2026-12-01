@@ -9,6 +9,24 @@
 
 const MAX_STR = 500;
 
+/* ── CONSENT (TCPA) ─────────────────────────────────────────────────────────
+   Canonical disclosure text. It MUST match the text shown on the form in index.html
+   (CONSENT_TEXT). When the browser's copy matches, we store the server's canonical copy
+   tagged with its version, so the saved proof of consent can't be forged or altered by the client.
+   If you change the wording on the page, change it here too and bump CONSENT_VERSION. */
+const CONSENT_VERSION = '2026-12-01-v1';
+const CANONICAL_CONSENT_TEXT =
+  'By clicking "GET MY ESTIMATE NOW", I confirm the information above is mine and I give my express written consent to Roadside Justice and the participating law firms listed in our Partner List to contact me by call, text, and email at the number and email provided, including by autodialed and prerecorded messages, about my accident. Consent is not a condition of any purchase or of receiving legal services. Message and data rates may apply. See our Privacy Policy and Terms of Use.';
+
+const normText = (t) => String(t || '').replace(/\s+/g, ' ').trim();
+
+function consentRecord(clientText) {
+  const ok = normText(clientText) === normText(CANONICAL_CONSENT_TEXT);
+  return ok
+    ? `[consent ${CONSENT_VERSION} verified] ${CANONICAL_CONSENT_TEXT}`
+    : `[consent text NOT verified - differs from server copy ${CONSENT_VERSION}] ${s(clientText, 2000)}`;
+}
+
 const s = (v, max = MAX_STR) =>
   typeof v === 'string' ? v.trim().slice(0, max) : '';
 
@@ -134,7 +152,7 @@ module.exports = async function handler(req, res) {
     last_name: last,
     phone,
     email: s(d.email, 200),
-    consent_text: s(d.consent_text, 2000),
+    consent_text: consentRecord(d.consent_text),
     event_id: s(d.event_id, 80),
     ip: (req.headers['x-forwarded-for'] || '').split(',')[0].trim(),
     user_agent: s(req.headers['user-agent'], 300),
