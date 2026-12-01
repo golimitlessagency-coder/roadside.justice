@@ -970,7 +970,16 @@
       <a href="/terms-of-use" target="_blank" rel="noopener">Terms of Use</a>.
     </p>
 
+    <!-- Honeypot: hidden from real users, bots tend to fill it -->
+    <div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;">
+      <label for="f-website">Website</label>
+      <input type="text" id="f-website" name="website" tabindex="-1" autocomplete="off">
+    </div>
+
     <button class="submit-btn" type="submit" id="submit-btn">GET MY ESTIMATE NOW</button>
+    <p id="submit-error" role="alert" style="display:none;margin-top:12px;color:#ffb4b4;font-size:14px;text-align:center;">
+      Something went wrong sending your information. Please check your connection and tap the button again.
+    </p>
   </form>
 
   <div class="spacer"></div>
@@ -1073,8 +1082,8 @@
      JAVASCRIPT
 ══════════════════════════════════════════════ -->
 <script>
-  /* ── CONFIG ── replace before launch ───────── */
-  const WEBHOOK_URL = 'REPLACE_WEBHOOK_URL';
+  /* ── CONFIG ── leads go to our own serverless function (api/lead.js); Zapier URL stays server-side ── */
+  const LEAD_ENDPOINT = '/api/lead';
   const PARTNER_LIST_URL = '/sponsors';
 
   /* Disclosure/consent text stored verbatim for the payload */
@@ -1241,6 +1250,10 @@
     const leadStatus = disqualifyReasons.length === 0 ? 'qualified' : 'unqualified';
     const routeTo    = (ans.accident_state === 'Connecticut') ? 'primary_buyer' : 'other_state_buyer';
 
+    const eventId = (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : 'ev-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+
     const payload = {
       ...ans,
       ...hidden,
@@ -1254,48 +1267,62 @@
       route_to:          routeTo,
       timestamp:         new Date().toISOString(),
       page_url:          window.location.href,
+      event_id:          eventId,
+      website:           document.getElementById('f-website').value,
     };
 
     const btn = document.getElementById('submit-btn');
+    const errEl = document.getElementById('submit-error');
     btn.disabled = true;
     btn.textContent = 'Submitting...';
+    if (errEl) errEl.style.display = 'none';
 
-    /* Conditional pixel events based on qualification */
-    if (leadStatus === 'qualified') {
-      _fbq('track', 'Lead');
-      _gtag('event', 'generate_lead');
-    } else {
-      _fbq('trackCustom', 'LeadUnqualified');
-      _gtag('event', 'lead_unqualified');
-    }
-
-    /* Personalize thank-you headline */
-    const headline = document.getElementById('thank-headline');
-    if (headline) {
-      const safeName = escapeHtml(firstName);
-      headline.innerHTML = safeName
-        ? 'Thanks, ' + safeName + '. Your Claim Estimate and Legal Case Review Are <span class="hl-y">IN PROGRESS.</span>'
-        : 'Thanks. Your Claim Estimate and Legal Case Review Are <span class="hl-y">IN PROGRESS.</span>';
-    }
-
-    /* Webhook submit */
-    fetch(WEBHOOK_URL, {
+    /* Send to our serverless function; only report success if delivery succeeded */
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 15000);
+    fetch(LEAD_ENDPOINT, {
       method:  'POST',
       headers: { 'Content-Type': 'application/json' },
       body:    JSON.stringify(payload),
+      signal:  ctrl.signal,
     })
-    .catch(() => {})
-    .finally(() => {
+    .then(res => {
+      clearTimeout(timer);
+      if (!res.ok) throw new Error('delivery_failed');
+
+      /* Pixel events fire only after the lead was accepted. event_id lets Meta dedupe with Conversions API later. */
+      if (leadStatus === 'qualified') {
+        _fbq('track', 'Lead', {}, { eventID: eventId });
+        _gtag('event', 'generate_lead');
+      } else {
+        _fbq('trackCustom', 'LeadUnqualified', {}, { eventID: eventId });
+        _gtag('event', 'lead_unqualified');
+      }
+
+      /* Personalize thank-you headline */
+      const headline = document.getElementById('thank-headline');
+      if (headline) {
+        const safeName = escapeHtml(firstName);
+        headline.innerHTML = safeName
+          ? 'Thanks, ' + safeName + '. Your Claim Estimate and Legal Case Review Are <span class="hl-y">IN PROGRESS.</span>'
+          : 'Thanks. Your Claim Estimate and Legal Case Review Are <span class="hl-y">IN PROGRESS.</span>';
+      }
       showScreen('thankyou');
+    })
+    .catch(() => {
+      clearTimeout(timer);
+      btn.disabled = false;
+      btn.textContent = 'GET MY ESTIMATE NOW';
+      if (errEl) errEl.style.display = 'block';
     });
   }
 
   /* ── PARTIAL / ABANDONED SAVE ───────────────── */
   function savePartial() {
-    if (!WEBHOOK_URL || WEBHOOK_URL === 'REPLACE_WEBHOOK_URL') return;
+    /* Quiz answers + campaign params only. No contact details are sent at this stage. */
     try {
-      const payload = { ...ans, ...hidden, partial: true, timestamp: new Date().toISOString() };
-      navigator.sendBeacon(WEBHOOK_URL, JSON.stringify(payload));
+      const payload = { ...ans, ...hidden, partial: true, page_url: window.location.href };
+      navigator.sendBeacon(LEAD_ENDPOINT, new Blob([JSON.stringify(payload)], { type: 'application/json' }));
     } catch (_) {}
   }
 
