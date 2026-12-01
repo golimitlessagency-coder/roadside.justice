@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy | Roadside Justice</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy:      #082B57;
+      --deep-navy: #041A36;
+      --road-blue: #0B3D78;
+      --yellow:    #FFC928;
+      --white:     #FFFFFF;
+      --soft-gray: #F3F6FA;
+    }
+    *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+    body {
+      font-family:'Inter',Arial,sans-serif;
+      background:var(--soft-gray); color:var(--deep-navy);
+      -webkit-font-smoothing:antialiased;
+    }
+
+    /* ── HEADER ── */
+    .page-header {
+      background:var(--navy);
+      padding:28px 20px 24px;
+      display:flex; flex-direction:column; align-items:center; gap:14px;
+    }
+    .logo {
+      width:64px; height:64px; border-radius:50%;
+      border:3px solid var(--yellow); overflow:hidden;
+      display:flex; align-items:center; justify-content:center;
+      background:var(--road-blue);
+    }
+    .logo img { width:100%; height:100%; object-fit:cover; }
+    .logo-text {
+      font-family:'Montserrat',Arial,sans-serif; font-weight:900;
+      font-size:9px; color:var(--yellow); text-transform:uppercase;
+      letter-spacing:.8px; text-align:center; line-height:1.5;
+    }
+    .page-title {
+      font-family:'Montserrat',Arial,sans-serif; font-weight:900;
+      font-size:clamp(22px,5vw,30px); color:var(--white);
+      text-align:center;
+    }
+    .page-title span { color:var(--yellow); }
+
+    /* ── CONTENT ── */
+    .content-wrap {
+      max-width:760px; margin:32px auto 40px;
+      padding:0 20px;
+    }
+    .card {
+      background:var(--white);
+      border-radius:16px;
+      padding:36px 32px;
+      box-shadow:0 2px 16px rgba(8,43,87,.08);
+    }
+
+    h2.section-heading {
+      font-family:'Montserrat',Arial,sans-serif; font-weight:800;
+      font-size:16px; color:var(--navy);
+      margin:28px 0 10px;
+      padding-bottom:6px;
+      border-bottom:3px solid var(--yellow);
+      display:inline-block;
+    }
+    h2.section-heading:first-of-type { margin-top:0; }
+
+    p { font-size:15px; line-height:1.75; color:#1a2d4a; margin-bottom:12px; }
+    ul { padding-left:20px; margin-bottom:12px; }
+    ul li { font-size:15px; line-height:1.75; color:#1a2d4a; margin-bottom:6px; }
+    strong { color:var(--navy); }
+    a { color:var(--road-blue); }
+
+    .effective {
+      font-size:13px; color:#6b82a0; margin-bottom:28px;
+    }
+
+    /* ── BACK BUTTON ── */
+    .back-wrap {
+      text-align:center; margin-top:28px;
+    }
+    .back-btn {
+      background:var(--yellow); color:var(--deep-navy);
+      border:none; border-radius:10px;
+      padding:14px 28px;
+      font-family:'Montserrat',Arial,sans-serif;
+      font-size:15px; font-weight:800; letter-spacing:.5px;
+      cursor:pointer; text-decoration:none; display:inline-block;
+      transition:transform .15s, box-shadow .15s;
+    }
+    .back-btn:hover {
+      transform:translateY(-2px);
+      box-shadow:0 6px 20px rgba(255,201,40,.35);
+    }
+
+    /* ── FOOTER ── */
+    .pg-footer {
+      background:var(--deep-navy); padding:20px; text-align:center;
+    }
+    .pg-footer p {
+      font-size:10.5px; color:rgba(255,255,255,.33);
+      line-height:1.65; max-width:620px; margin:0 auto;
+    }
+    .footer-icons {
+      display:flex; justify-content:center; gap:20px; margin-top:14px;
+    }
+    .footer-icon-link {
+      position:relative;
+      display:flex; align-items:center; justify-content:center;
+      width:36px; height:36px;
+      color:rgba(255,255,255,.5);
+      text-decoration:none;
+      transition:color .2s, transform .2s;
+    }
+    .footer-icon-link:hover, .footer-icon-link:focus {
+      color:rgba(255,255,255,.9);
+      transform:scale(1.12);
+      outline:none;
+    }
+    .footer-icon-link svg { width:20px; height:20px; }
+    .footer-icon-link::after {
+      content:attr(data-tooltip);
+      position:absolute; bottom:calc(100% + 6px);
+      left:50%; transform:translateX(-50%);
+      background:rgba(4,26,54,.96);
+      color:var(--white);
+      font-size:11px; font-weight:500;
+      padding:4px 9px; border-radius:6px;
+      white-space:nowrap;
+      opacity:0; pointer-events:none;
+      transition:opacity .2s;
+      border:1px solid rgba(255,255,255,.12);
+    }
+    .footer-icon-link:hover::after,
+    .footer-icon-link:focus::after { opacity:1; }
+
+    @media(max-width:520px){
+      .card { padding:24px 18px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="page-header">
+  <div class="logo">
+    <!-- <img src="logo.png" alt="Roadside Justice"> -->
+    <span class="logo-text">ROADSIDE<br>JUSTICE</span>
+  </div>
+  <h1 class="page-title">Privacy <span>POLICY</span></h1>
+</header>
+
+<div class="content-wrap">
+  <div class="card">
+    <h2 class="section-heading">1. Who We Are</h2>
+    <p>Roadside Justice ("we," "us," "our") is an informational accident-support service. We are not a law firm, a government agency, or an insurer. We do not provide legal advice, and using our site does not create an attorney-client relationship.</p>
+
+    <h2 class="section-heading">2. Information We Collect</h2>
+    <p><strong>Information you give us:</strong> your answers to our questions (such as when the accident happened, whether you were injured, who was at fault, whether you received medical treatment, whether you have a lawyer, and the state where it happened), plus your name, phone number, and email address if you choose to provide it.</p>
+    <p><strong>Information collected automatically:</strong> IP address, device and browser type, pages viewed, the ad or link you came from (such as UTM parameters and ad click IDs), and cookie and pixel data.</p>
+    <p>Some of the information you give us, such as injury and medical treatment details, may be considered sensitive. Please do not include more detail than the questions ask for.</p>
+
+    <h2 class="section-heading">3. How We Use Your Information</h2>
+    <ul>
+      <li>To provide your case estimate and respond to your request.</li>
+      <li>To share your information with participating law firms so they can contact you about your accident.</li>
+      <li>To contact you by phone, text, and email, where you have given consent.</li>
+      <li>To operate, secure, and improve our website and advertising, and to prevent fraud and misuse.</li>
+      <li>To comply with legal obligations.</li>
+    </ul>
+
+    <h2 class="section-heading">4. Who We Share Your Information With</h2>
+    <ul>
+      <li><strong>Participating law firms and legal service partners</strong> that may contact you about your accident. A current list is available at <a href="/sponsors" target="_blank" rel="noopener noreferrer nofollow">Partner List</a>.</li>
+      <li><strong>Service providers</strong> that help us run the site, collect leads, verify phone numbers, send messages, and analyze performance.</li>
+      <li><strong>Advertising and analytics platforms</strong>, such as Meta and Google, through pixels and similar tools.</li>
+      <li><strong>Authorities or other parties</strong> when required by law, or to protect rights, safety, and security.</li>
+    </ul>
+    <p>Depending on where you live, sharing your information with law firms or advertising partners may be considered a "sale" or "sharing" of personal information under state privacy laws.</p>
+
+    <h2 class="section-heading">5. Calls and Text Messages</h2>
+    <p>If you check the consent box on our form, you agree that we and the participating law firms may contact you by call, text, and email, including by autodialed and prerecorded messages, about your accident. Consent is not a condition of receiving any service. Message and data rates may apply. You can withdraw consent at any time by replying STOP to a text or by emailing us at <a href="mailto:admin@roadsidejustice.com">admin@roadsidejustice.com</a>.</p>
+
+    <h2 class="section-heading">6. Cookies and Tracking</h2>
+    <p>We use cookies, pixels, and similar technologies to understand site use and measure our ads. You can block or delete cookies in your browser settings. Some features may not work properly if you do.</p>
+
+    <h2 class="section-heading">7. Your Privacy Choices and Rights</h2>
+    <p>Depending on your state, you may have the right to know what personal information we collect, request access to or deletion of it, correct it, and opt out of its sale or sharing. We will not discriminate against you for exercising these rights. To make a request or opt out, email <a href="mailto:admin@roadsidejustice.com">admin@roadsidejustice.com</a> or write to the address above. We may need to verify your identity before acting on a request.</p>
+
+    <h2 class="section-heading">8. How Long We Keep Your Information</h2>
+    <p>We keep personal information only as long as needed for the purposes in this policy, to meet legal requirements, and to resolve disputes. Information already shared with a law firm is also governed by that firm's own policies.</p>
+
+    <h2 class="section-heading">9. Security</h2>
+    <p>We use reasonable safeguards to protect your information. No website or transmission is completely secure, so we cannot guarantee absolute security.</p>
+
+    <h2 class="section-heading">10. Children</h2>
+    <p>This site is for adults 18 and older. We do not knowingly collect information from children under 18.</p>
+
+    <h2 class="section-heading">11. Changes to This Policy</h2>
+    <p>We may update this policy from time to time. The effective date above shows when it was last changed.</p>
+
+    <h2 class="section-heading">12. Contact Us</h2>
+    <p>
+      Email: <a href="mailto:admin@roadsidejustice.com">admin@roadsidejustice.com</a>
+    </p>
+
+    <div class="back-wrap">
+      <a class="back-btn" href="/">← Back to Case Calculator</a>
+    </div>
+  </div>
+</div>
+
+<footer class="pg-footer">
+  <p>Attorney Advertising. Roadside Justice is an informational accident-support service and is not a law firm, government agency, or insurer. Responses may be shared with participating attorneys in our network, listed in our <a href="/sponsors" style="color:rgba(255,255,255,.45)" rel="noopener noreferrer nofollow">Partner List</a>. The estimate is general information only, not legal advice, and does not guarantee any outcome. Prior results do not guarantee a similar outcome. &nbsp;|&nbsp; <a href="mailto:admin@roadsidejustice.com" style="color:rgba(255,255,255,.45)">Do Not Sell or Share My Personal Information</a></p>
+  <div class="footer-icons">
+    <a class="footer-icon-link" href="/privacy-policy" aria-label="Privacy Policy" data-tooltip="Privacy Policy" style="color:rgba(255,255,255,.9);">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    </a>
+    <a class="footer-icon-link" href="/terms-of-use" target="_blank" rel="noopener" aria-label="Terms of Use" data-tooltip="Terms of Use">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+    </a>
+  </div>
+</footer>
+
+</body>
+</html>

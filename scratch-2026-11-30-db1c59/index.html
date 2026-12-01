@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free Accident Claim Calculator | Roadside Justice</title>
+  <meta name="description" content="Hurt in a car accident? See what your claim could be worth in 45 seconds. Free, confidential, no obligation.">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Meta Pixel — replace REPLACE_META_PIXEL_ID -->
+  <script>
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window,document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init','REPLACE_META_PIXEL_ID');
+    fbq('track','PageView');
+  </script>
+  <noscript><img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=REPLACE_META_PIXEL_ID&ev=PageView&noscript=1"></noscript>
+
+  <!-- Google Analytics — replace REPLACE_GA4_ID -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=REPLACE_GA4_ID"></script>
+  <script>
+    window.dataLayer=window.dataLayer||[];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js',new Date());
+    gtag('config','REPLACE_GA4_ID');
+  </script>
+
+  <style>
+    /* ── TOKENS ─────────────────────────────── */
+    :root {
+      --navy:      #082B57;
+      --deep-navy: #041A36;
+      --road-blue: #0B3D78;
+      --yellow:    #FFC928;
+      --white:     #FFFFFF;
+      --muted:     rgba(255,255,255,.60);
+      --dimmed:    rgba(255,255,255,.38);
+    }
+
+    *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+    html,body { height:100%; }
+
+    body {
+      font-family:'Inter',Arial,sans-serif;
+      background:var(--navy);
+      color:var(--white);
+      -webkit-font-smoothing:antialiased;
+    }
+
+    /* ── SCREEN READER ONLY ─────────────────── */
+    .sr-only {
+      position:absolute; width:1px; height:1px;
+      padding:0; margin:-1px; overflow:hidden;
+      clip:rect(0,0,0,0); border:0;
+    }
+
+    /* ── SCREENS ────────────────────────────── */
+    .screen {
+      display:none; min-height:100dvh;
+      flex-direction:column; align-items:center;
+      padding:0 20px;
+      animation:fadeUp .3s ease;
+    }
+    .screen.active { display:flex; }
+
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(10px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    /* ── RJ HEADER (all screens) ────────────── */
+    .rj-header {
+      width:100%; max-width:560px;
+      padding-top:20px;
+      display:flex; flex-direction:column; align-items:center;
+      margin-bottom:20px;
+    }
+    .rj-header-inner {
+      display:flex; align-items:center; gap:10px;
+      margin-bottom:14px;
+    }
+    .rj-logo-sm {
+      width:40px; height:40px; border-radius:50%;
+      border:2px solid var(--yellow);
+      background:var(--road-blue);
+      display:flex; align-items:center; justify-content:center;
+      flex-shrink:0; overflow:hidden;
+    }
+    .rj-logo-sm img { width:100%; height:100%; object-fit:cover; }
+    .rj-logo-sm-txt {
+      font-family:'Montserrat',Arial,sans-serif;
+      font-weight:900; font-size:7px; color:var(--yellow);
+      text-transform:uppercase; text-align:center;
+      letter-spacing:.5px; line-height:1.4;
+    }
+    .rj-brand {
+      font-family:'Montserrat',Arial,sans-serif;
+      font-weight:800; font-size:15px; color:var(--white);
+      letter-spacing:2px; text-transform:uppercase;
+    }
+    .rj-divider {
+      width:100%; height:1px;
+      background:rgba(255,255,255,.18);
+    }
+
+    /* ── CALC PANEL ─────────────────────────── */
+    .calc-panel {
+      width:100%; max-width:480px;
+      background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.1);
+      border-radius:14px;
+      padding:14px 16px;
+      margin-bottom:24px;
+    }
+    .calc-bar-row {
+      display:flex; align-items:center; gap:10px; margin-bottom:10px;
+    }
+    .calc-bar-track {
+      flex:1; height:8px;
+      background:rgba(255,255,255,.12);
+      border-radius:100px; overflow:hidden;
+    }
+    .calc-bar-fill {
+      height:100%; border-radius:100px;
+      background:linear-gradient(90deg,var(--yellow) 0%,#FFE57A 50%,var(--yellow) 100%);
+      background-size:200% 100%;
+      animation:shimmer 2s linear infinite;
+      transition:width .6s cubic-bezier(.4,0,.2,1);
+      width:0%;
+    }
+    @keyframes shimmer {
+      0%   { background-position:200% center; }
+      100% { background-position:-200% center; }
+    }
+    .calc-pct {
+      font-family:'Montserrat',Arial,sans-serif;
+      font-weight:800; font-size:14px; color:var(--yellow);
+      min-width:36px; text-align:right; flex-shrink:0;
+    }
+    .calc-chips {
+      display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;
+    }
+    .chip {
+      display:flex; align-items:center; gap:4px;
+      padding:4px 10px; border-radius:100px;
+      background:rgba(255,255,255,.07);
+      border:1px solid rgba(255,255,255,.12);
+      font-size:11px; color:rgba(255,255,255,.4);
+      font-weight:600; letter-spacing:.3px;
+      transition:background .3s,color .3s,border-color .3s;
+    }
+    .chip.lit {
+      background:rgba(255,201,40,.18);
+      border-color:rgba(255,201,40,.5);
+      color:var(--yellow);
+      animation:chipPop .3s ease;
+    }
+    @keyframes chipPop {
+      0%   { transform:scale(.85); }
+      70%  { transform:scale(1.08); }
+      100% { transform:scale(1); }
+    }
+    .chip-check { display:none; font-size:9px; }
+    .chip.lit .chip-check { display:inline; }
+    .calc-status {
+      font-size:12px; color:rgba(255,255,255,.45);
+      font-style:italic; text-align:center; margin:0;
+    }
+    @media (prefers-reduced-motion:reduce) {
+      .calc-bar-fill { background:var(--yellow) !important; animation:none !important; }
+      .chip.lit { animation:none !important; }
+    }
+
+    /* ── SCREEN TAG ─────────────────────────── */
+    .screen-tag {
+      font-family:'Montserrat',Arial,sans-serif;
+      font-weight:700; font-size:11px; color:var(--yellow);
+      text-transform:uppercase; letter-spacing:2.5px;
+      margin-bottom:14px; text-align:center;
+    }
+
+    /* ── HEADLINE ───────────────────────────── */
+    .headline {
+      font-family:'Montserrat',Arial,sans-serif;
+      font-weight:900;
+      font-size:clamp(22px,5.5vw,32px);
+      line-height:1.2; text-align:center;
+      max-width:540px; margin-bottom:12px;
+    }
+    .hl-y { color:var(--yellow); }
+
+    .subhead {
+      font-size:15px; color:var(--muted);
+      text-align:center; max-width:400px;
+      margin-bottom:6px; line-height:1.5;
+    }
+    .trust {
+      font-size:12px; color:var(--dimmed);
+      text-align:center; letter-spacing:.5px;
+      margin-bottom:24px;
+    }
+
+    /* ── QUESTION ───────────────────────────── */
+    .question {
+      font-family:'Montserrat',Arial,sans-serif;
+      font-weight:800;
+      font-size:clamp(18px,4.5vw,24px);
+      text-align:center; max-width:500px;
+      margin-bottom:24px; line-height:1.3;
+    }
+
+    /* ── ANSWER BUTTONS ─────────────────────── */
+    .answers {
+      display:flex; flex-direction:column; gap:12px;
+      width:100%; max-width:480px;
+    }
+    .ans-btn {
+      background:var(--road-blue);
+      color:var(--white);
+      border:2px solid rgba(255,255,255,.08);
+      border-radius:12px;
+      padding:15px 20px;
+      font-family:'Inter',Arial,sans-serif;
+      font-size:16px; font-weight:500;
+      cursor:pointer; text-align:left;
+      transition:background .15s,transform .15s,border-color .15s;
+      width:100%; line-height:1.4;
+    }
+    .ans-btn:hover {
+      background:#1050a0;
+      border-color:rgba(255,255,255,.2);
+      transform:translateY(-1px);
+    }
+    .ans-btn:active { transform:scale(.98); }
+    .ans-btn.selected {
+      background:var(--yellow);
+      color:var(--deep-navy);
+      border-color:var(--yellow);
+      font-weight:600;
+    }
+
+    /* ── STATE DROPDOWN ─────────────────────── */
+    .dropdown-wrap {
+      width:100%; max-width:480px; position:relative;
+    }
+    .dropdown-wrap::after {
+      content:'▾'; position:absolute;
+      right:18px; top:50%; transform:translateY(-50%);
+      color:var(--yellow); pointer-events:none; font-size:18px;
+    }
+    .state-sel {
+      width:100%; padding:16px 48px 16px 20px;
+      background:var(--road-blue); color:var(--white);
+      border:2px solid rgba(255,255,255,.08);
+      border-radius:12px;
+      font-family:'Inter',Arial,sans-serif;
+      font-size:16px; font-weight:500;
+      cursor:pointer; appearance:none; -webkit-appearance:none;
+    }
+    .state-sel option  { background:#0d2d50; }
+    .state-sel optgroup{ background:#061d38; font-style:normal; font-size:12px; }
+
+    /* ── NEXT / CONTINUE BUTTON ─────────────── */
+    .next-btn {
+      margin-top:20px;
+      background:var(--yellow); color:var(--deep-navy);
+      border:none; border-radius:12px;
+      padding:17px 32px;
+      font-family:'Montserrat',Arial,sans-serif;
+      font-size:16px; font-weight:800;
+      cursor:pointer; width:100%; max-width:480px;
+      letter-spacing:.5px;
+      transition:transform .15s,box-shadow .15s;
+    }
+    .next-btn:hover {
+      transform:translateY(-2px);
+      box-shadow:0 6px 24px rgba(255,201,40,.35);
+    }
+
+    /* ── LOADING ────────────────────────────── */
+    .loading-wrap {
+      display:flex; flex-direction:column;
+      align-items:center; gap:20px;
+      margin-top:16px;
+    }
+    .spinner {
+      width:52px; height:52px;
+      border:4px solid rgba(255,255,255,.1);
+      border-top-color:var(--yellow);
+      border-radius:50%;
+      animation:spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform:rotate(360deg); } }
+
+    /* ── CONTACT FORM ───────────────────────── */
+    .form-fields {
+      width:100%; max-width:480px;
+      display:flex; flex-direction:column; gap:14px;
+    }
+    .field-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .fgroup    { display:flex; flex-direction:column; gap:6px; }
+    .flabel {
+      font-size:11px; font-weight:600; color:var(--muted);
+      text-transform:uppercase; letter-spacing:.8px;
+    }
+    .finput {
+      background:rgba(255,255,255,.08);
+      border:1.5px solid rgba(255,255,255,.15);
+      border-radius:10px; color:var(--white);
+      font-family:'Inter',Arial,sans-serif;
+      font-size:16px; padding:14px 16px;
+      transition:border-color .15s; width:100%;
+    }
+    .finput::placeholder { color:rgba(255,255,255,.3); }
+    .finput:focus { outline:none; border-color:var(--yellow); background:rgba(255,255,255,.1); }
+
+    /* ── DISCLOSURE TEXT ────────────────────── */
+    .disclosure {
+      width:100%; max-width:480px;
+      font-size:11.5px; color:#C9D4E5;
+      line-height:1.65;
+    }
+    .disclosure a { color:rgba(190,215,255,.75); text-decoration:underline; }
+
+    .submit-btn {
+      background:var(--yellow); color:var(--deep-navy);
+      border:none; border-radius:12px;
+      padding:18px 32px;
+      font-family:'Montserrat',Arial,sans-serif;
+      font-size:17px; font-weight:900; letter-spacing:1px;
+      cursor:pointer; width:100%; max-width:480px;
+      transition:transform .15s,box-shadow .15s,opacity .15s;
+    }
+    .submit-btn:hover {
+      transform:translateY(-2px);
+      box-shadow:0 6px 24px rgba(255,201,40,.35);
+    }
+    .submit-btn:disabled {
+      opacity:.5; cursor:not-allowed;
+      transform:none !important; box-shadow:none !important;
+    }
+
+    /* ── THANK YOU ──────────────────────────── */
+    .check-circle {
+      width:72px; height:72px; border-radius:50%;
+      background:var(--yellow);
+      display:flex; align-items:center; justify-content:center;
+      margin-bottom:20px; flex-shrink:0;
+    }
+    .check-circle svg { width:36px; height:36px; }
+
+    /* 3-step progress tracker */
+    .steps-wrap {
+      width:100%; max-width:480px;
+      margin-top:24px;
+    }
+    .step-row {
+      display:flex; gap:16px; align-items:flex-start;
+      position:relative; padding-bottom:24px;
+    }
+    .step-row:last-child { padding-bottom:0; }
+    .step-row:not(:last-child)::before {
+      content:'';
+      position:absolute; left:15px; top:33px; bottom:0;
+      width:1px; background:rgba(255,201,40,.25);
+    }
+    .step-num {
+      flex-shrink:0; width:32px; height:32px; border-radius:50%;
+      font-family:'Montserrat',Arial,sans-serif;
+      font-weight:800; font-size:11px;
+      display:flex; align-items:center; justify-content:center;
+      position:relative; z-index:1;
+    }
+    .step-num.done {
+      background:var(--yellow); color:var(--deep-navy);
+    }
+    .step-num.pending {
+      background:rgba(255,201,40,.15);
+      color:rgba(255,201,40,.7);
+      border:1px solid rgba(255,201,40,.35);
+    }
+    .step-content { padding-top:5px; flex:1; }
+    .step-badge {
+      font-size:10px; font-weight:700;
+      color:var(--yellow); text-transform:uppercase;
+      letter-spacing:.9px; margin-bottom:3px;
+    }
+    .step-text {
+      font-size:14px; color:rgba(255,255,255,.8); line-height:1.55;
+    }
+
+    /* Watch panel */
+    .watch-panel {
+      width:100%; max-width:480px;
+      background:var(--road-blue);
+      border-radius:14px; padding:18px 20px;
+      display:flex; gap:14px; align-items:flex-start;
+      margin-top:24px;
+    }
+    .watch-icon { font-size:22px; flex-shrink:0; margin-top:2px; }
+    .watch-title {
+      font-family:'Montserrat',Arial,sans-serif;
+      font-weight:800; font-size:14px;
+      color:var(--white); margin-bottom:5px;
+    }
+    .watch-text {
+      font-size:13.5px; color:rgba(255,255,255,.75); line-height:1.55;
+    }
+
+    /* Checklist */
+    .checklist-wrap {
+      width:100%; max-width:480px; margin-top:24px;
+    }
+    .checklist-title {
+      font-family:'Montserrat',Arial,sans-serif;
+      font-weight:800; font-size:14px;
+      color:var(--white); margin-bottom:12px;
+    }
+    .checklist {
+      list-style:none; display:flex; flex-direction:column; gap:9px;
+    }
+    .checklist li {
+      display:flex; gap:10px; align-items:flex-start;
+      font-size:14px; color:rgba(255,255,255,.75); line-height:1.5;
+    }
+    .checklist li::before {
+      content:'•'; color:var(--yellow);
+      font-size:16px; line-height:1.1; flex-shrink:0;
+    }
+
+    /* Settlement note */
+    .settle-note {
+      width:100%; max-width:480px;
+      margin-top:20px; padding:14px 16px;
+      background:rgba(255,255,255,.04);
+      border-left:3px solid var(--yellow);
+      border-radius:0 10px 10px 0;
+      font-size:13px; color:rgba(255,255,255,.65); line-height:1.65;
+    }
+
+    /* ── FOOTER ─────────────────────────────── */
+    .pg-footer {
+      background:var(--deep-navy);
+      padding:20px; text-align:center;
+      margin-top:auto; width:100%;
+    }
+    .pg-footer p {
+      font-size:10.5px; color:rgba(255,255,255,.33);
+      line-height:1.65; max-width:620px; margin:0 auto;
+    }
+
+    /* Footer icon links */
+    .footer-icons {
+      display:flex; justify-content:center; gap:20px; margin-top:14px;
+    }
+    .footer-icon-link {
+      position:relative;
+      display:flex; align-items:center; justify-content:center;
+      width:36px; height:36px;
+      color:rgba(255,255,255,.5);
+      text-decoration:none;
+      transition:color .2s, transform .2s;
+    }
+    .footer-icon-link:hover, .footer-icon-link:focus {
+      color:rgba(255,255,255,.9);
+      transform:scale(1.12);
+      outline:none;
+    }
+    .footer-icon-link svg { width:20px; height:20px; }
+    .footer-icon-link::after {
+      content:attr(data-tooltip);
+      position:absolute; bottom:calc(100% + 6px);
+      left:50%; transform:translateX(-50%);
+      background:rgba(4,26,54,.96);
+      color:var(--white);
+      font-size:11px; font-weight:500;
+      padding:4px 9px; border-radius:6px;
+      white-space:nowrap;
+      opacity:0; pointer-events:none;
+      transition:opacity .2s;
+      border:1px solid rgba(255,255,255,.12);
+    }
+    .footer-icon-link:hover::after,
+    .footer-icon-link:focus::after { opacity:1; }
+
+    /* ── UTILITY ────────────────────────────── */
+    .spacer { flex:1; }
+    .tc { text-align:center; }
+    .body-txt {
+      font-size:15px; color:var(--muted);
+      text-align:center; max-width:440px; line-height:1.6;
+    }
+    .mt16 { margin-top:16px; }
+    .mt24 { margin-top:24px; }
+
+    @media(max-width:400px){
+      .field-row { grid-template-columns:1fr; }
+      .screen { padding:0 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ARIA live region for screen-reader progress announcements -->
+<div class="sr-only" aria-live="polite" aria-atomic="true" id="progress-announce"></div>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 1 — Landing + Q1
+══════════════════════════════════════════════ -->
+<div class="screen active" id="screen-1">
+  <header class="rj-header">
+    <div class="rj-header-inner">
+      <div class="rj-logo-sm">
+        <!-- <img src="logo.png" alt="Roadside Justice"> -->
+        <span class="rj-logo-sm-txt">RJ</span>
+      </div>
+      <span class="rj-brand">ROADSIDE JUSTICE</span>
+    </div>
+    <div class="rj-divider"></div>
+  </header>
+
+  <p class="screen-tag">Accident Claim Calculator</p>
+
+  <h1 class="headline">Hurt in a Car Accident?<br>See What Your Claim Could Be <span class="hl-y">WORTH.</span></h1>
+  <p class="subhead">Free 45-second calculator. Answer 6 quick questions. No obligation.</p>
+  <p class="trust">Free · Confidential · No obligation</p>
+
+  <div class="calc-panel">
+    <div class="calc-bar-row">
+      <div class="calc-bar-track"><div class="calc-bar-fill"></div></div>
+      <span class="calc-pct">0%</span>
+    </div>
+    <div class="calc-chips">
+      <div class="chip" data-chip="1"><span class="chip-check">✓</span><span>Timing</span></div>
+      <div class="chip" data-chip="2"><span class="chip-check">✓</span><span>Injury</span></div>
+      <div class="chip" data-chip="3"><span class="chip-check">✓</span><span>Fault</span></div>
+      <div class="chip" data-chip="4"><span class="chip-check">✓</span><span>Treatment</span></div>
+      <div class="chip" data-chip="5"><span class="chip-check">✓</span><span>Representation</span></div>
+      <div class="chip" data-chip="6"><span class="chip-check">✓</span><span>Location</span></div>
+    </div>
+    <p class="calc-status" aria-live="polite">Calculator ready</p>
+  </div>
+
+  <p class="question">When did your accident happen?</p>
+  <div class="answers" data-q="1">
+    <button class="ans-btn" data-val="In the past 7 days">In the past 7 days</button>
+    <button class="ans-btn" data-val="In the past 30 days">In the past 30 days</button>
+    <button class="ans-btn" data-val="1 to 6 months ago">1 to 6 months ago</button>
+    <button class="ans-btn" data-val="6 to 12 months ago">6 to 12 months ago</button>
+    <button class="ans-btn" data-val="1 to 2 years ago">1 to 2 years ago</button>
+    <button class="ans-btn" data-val="More than 2 years ago">More than 2 years ago</button>
+  </div>
+
+  <div class="spacer"></div>
+  <footer class="pg-footer">
+    <p>Attorney Advertising. Roadside Justice is an informational accident-support service and is not a law firm, government agency, or insurer. Responses may be shared with participating attorneys in our network. The estimate is general information only, not legal advice, and does not guarantee any outcome. Prior results do not guarantee a similar outcome.</p>
+    <div class="footer-icons">
+      <a class="footer-icon-link" href="/privacy-policy" target="_blank" rel="noopener" aria-label="Privacy Policy" data-tooltip="Privacy Policy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </a>
+      <a class="footer-icon-link" href="/terms-of-use" target="_blank" rel="noopener" aria-label="Terms of Use" data-tooltip="Terms of Use">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      </a>
+    </div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 2 — Q2: Injury
+══════════════════════════════════════════════ -->
+<div class="screen" id="screen-2">
+  <header class="rj-header">
+    <div class="rj-header-inner">
+      <div class="rj-logo-sm"><span class="rj-logo-sm-txt">RJ</span></div>
+      <span class="rj-brand">ROADSIDE JUSTICE</span>
+    </div>
+    <div class="rj-divider"></div>
+  </header>
+
+  <div class="calc-panel">
+    <div class="calc-bar-row">
+      <div class="calc-bar-track"><div class="calc-bar-fill"></div></div>
+      <span class="calc-pct">0%</span>
+    </div>
+    <div class="calc-chips">
+      <div class="chip" data-chip="1"><span class="chip-check">✓</span><span>Timing</span></div>
+      <div class="chip" data-chip="2"><span class="chip-check">✓</span><span>Injury</span></div>
+      <div class="chip" data-chip="3"><span class="chip-check">✓</span><span>Fault</span></div>
+      <div class="chip" data-chip="4"><span class="chip-check">✓</span><span>Treatment</span></div>
+      <div class="chip" data-chip="5"><span class="chip-check">✓</span><span>Representation</span></div>
+      <div class="chip" data-chip="6"><span class="chip-check">✓</span><span>Location</span></div>
+    </div>
+    <p class="calc-status">Reviewing accident timing...</p>
+  </div>
+
+  <p class="question">Were you injured in the accident?</p>
+  <div class="answers" data-q="2">
+    <button class="ans-btn" data-val="Yes">Yes</button>
+    <button class="ans-btn" data-val="Yes, my pain showed up days later">Yes, my pain showed up days later</button>
+    <button class="ans-btn" data-val="No">No</button>
+  </div>
+  <div class="spacer"></div>
+  <footer class="pg-footer">
+    <p>Attorney Advertising. Roadside Justice is not a law firm or insurer.</p>
+    <div class="footer-icons">
+      <a class="footer-icon-link" href="/privacy-policy" target="_blank" rel="noopener" aria-label="Privacy Policy" data-tooltip="Privacy Policy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </a>
+      <a class="footer-icon-link" href="/terms-of-use" target="_blank" rel="noopener" aria-label="Terms of Use" data-tooltip="Terms of Use">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      </a>
+    </div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 3 — Q3: Fault
+══════════════════════════════════════════════ -->
+<div class="screen" id="screen-3">
+  <header class="rj-header">
+    <div class="rj-header-inner">
+      <div class="rj-logo-sm"><span class="rj-logo-sm-txt">RJ</span></div>
+      <span class="rj-brand">ROADSIDE JUSTICE</span>
+    </div>
+    <div class="rj-divider"></div>
+  </header>
+
+  <div class="calc-panel">
+    <div class="calc-bar-row">
+      <div class="calc-bar-track"><div class="calc-bar-fill"></div></div>
+      <span class="calc-pct">0%</span>
+    </div>
+    <div class="calc-chips">
+      <div class="chip" data-chip="1"><span class="chip-check">✓</span><span>Timing</span></div>
+      <div class="chip" data-chip="2"><span class="chip-check">✓</span><span>Injury</span></div>
+      <div class="chip" data-chip="3"><span class="chip-check">✓</span><span>Fault</span></div>
+      <div class="chip" data-chip="4"><span class="chip-check">✓</span><span>Treatment</span></div>
+      <div class="chip" data-chip="5"><span class="chip-check">✓</span><span>Representation</span></div>
+      <div class="chip" data-chip="6"><span class="chip-check">✓</span><span>Location</span></div>
+    </div>
+    <p class="calc-status">Reviewing injury details...</p>
+  </div>
+
+  <p class="question">Whose fault was the accident?</p>
+  <div class="answers" data-q="3">
+    <button class="ans-btn" data-val="Someone else's fault">Someone else's fault</button>
+    <button class="ans-btn" data-val="I was a passenger">I was a passenger</button>
+    <button class="ans-btn" data-val="Not sure">Not sure</button>
+    <button class="ans-btn" data-val="Partly my fault">Partly my fault</button>
+    <button class="ans-btn" data-val="Fully my fault">Fully my fault</button>
+  </div>
+  <div class="spacer"></div>
+  <footer class="pg-footer">
+    <p>Attorney Advertising. Roadside Justice is not a law firm or insurer.</p>
+    <div class="footer-icons">
+      <a class="footer-icon-link" href="/privacy-policy" target="_blank" rel="noopener" aria-label="Privacy Policy" data-tooltip="Privacy Policy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </a>
+      <a class="footer-icon-link" href="/terms-of-use" target="_blank" rel="noopener" aria-label="Terms of Use" data-tooltip="Terms of Use">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      </a>
+    </div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 4 — Q4: Medical treatment
+══════════════════════════════════════════════ -->
+<div class="screen" id="screen-4">
+  <header class="rj-header">
+    <div class="rj-header-inner">
+      <div class="rj-logo-sm"><span class="rj-logo-sm-txt">RJ</span></div>
+      <span class="rj-brand">ROADSIDE JUSTICE</span>
+    </div>
+    <div class="rj-divider"></div>
+  </header>
+
+  <div class="calc-panel">
+    <div class="calc-bar-row">
+      <div class="calc-bar-track"><div class="calc-bar-fill"></div></div>
+      <span class="calc-pct">0%</span>
+    </div>
+    <div class="calc-chips">
+      <div class="chip" data-chip="1"><span class="chip-check">✓</span><span>Timing</span></div>
+      <div class="chip" data-chip="2"><span class="chip-check">✓</span><span>Injury</span></div>
+      <div class="chip" data-chip="3"><span class="chip-check">✓</span><span>Fault</span></div>
+      <div class="chip" data-chip="4"><span class="chip-check">✓</span><span>Treatment</span></div>
+      <div class="chip" data-chip="5"><span class="chip-check">✓</span><span>Representation</span></div>
+      <div class="chip" data-chip="6"><span class="chip-check">✓</span><span>Location</span></div>
+    </div>
+    <p class="calc-status">Reviewing fault details...</p>
+  </div>
+
+  <p class="question">Have you received medical treatment?</p>
+  <div class="answers" data-q="4">
+    <button class="ans-btn" data-val="Yes, ER or hospital">Yes, ER or hospital</button>
+    <button class="ans-btn" data-val="Yes, doctor or chiropractor">Yes, doctor or chiropractor</button>
+    <button class="ans-btn" data-val="Not yet, but I plan to">Not yet, but I plan to</button>
+    <button class="ans-btn" data-val="No">No</button>
+  </div>
+  <div class="spacer"></div>
+  <footer class="pg-footer">
+    <p>Attorney Advertising. Roadside Justice is not a law firm or insurer.</p>
+    <div class="footer-icons">
+      <a class="footer-icon-link" href="/privacy-policy" target="_blank" rel="noopener" aria-label="Privacy Policy" data-tooltip="Privacy Policy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </a>
+      <a class="footer-icon-link" href="/terms-of-use" target="_blank" rel="noopener" aria-label="Terms of Use" data-tooltip="Terms of Use">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      </a>
+    </div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 5 — Q5: Existing lawyer
+══════════════════════════════════════════════ -->
+<div class="screen" id="screen-5">
+  <header class="rj-header">
+    <div class="rj-header-inner">
+      <div class="rj-logo-sm"><span class="rj-logo-sm-txt">RJ</span></div>
+      <span class="rj-brand">ROADSIDE JUSTICE</span>
+    </div>
+    <div class="rj-divider"></div>
+  </header>
+
+  <div class="calc-panel">
+    <div class="calc-bar-row">
+      <div class="calc-bar-track"><div class="calc-bar-fill"></div></div>
+      <span class="calc-pct">0%</span>
+    </div>
+    <div class="calc-chips">
+      <div class="chip" data-chip="1"><span class="chip-check">✓</span><span>Timing</span></div>
+      <div class="chip" data-chip="2"><span class="chip-check">✓</span><span>Injury</span></div>
+      <div class="chip" data-chip="3"><span class="chip-check">✓</span><span>Fault</span></div>
+      <div class="chip" data-chip="4"><span class="chip-check">✓</span><span>Treatment</span></div>
+      <div class="chip" data-chip="5"><span class="chip-check">✓</span><span>Representation</span></div>
+      <div class="chip" data-chip="6"><span class="chip-check">✓</span><span>Location</span></div>
+    </div>
+    <p class="calc-status">Reviewing medical history...</p>
+  </div>
+
+  <p class="question">Do you already have a lawyer for this accident?</p>
+  <div class="answers" data-q="5">
+    <button class="ans-btn" data-val="No">No</button>
+    <button class="ans-btn" data-val="Yes, but I want a new one">Yes, but I want a new one</button>
+    <button class="ans-btn" data-val="Yes">Yes</button>
+  </div>
+  <div class="spacer"></div>
+  <footer class="pg-footer">
+    <p>Attorney Advertising. Roadside Justice is not a law firm or insurer.</p>
+    <div class="footer-icons">
+      <a class="footer-icon-link" href="/privacy-policy" target="_blank" rel="noopener" aria-label="Privacy Policy" data-tooltip="Privacy Policy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </a>
+      <a class="footer-icon-link" href="/terms-of-use" target="_blank" rel="noopener" aria-label="Terms of Use" data-tooltip="Terms of Use">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      </a>
+    </div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 6 — Q6: State
+══════════════════════════════════════════════ -->
+<div class="screen" id="screen-6">
+  <header class="rj-header">
+    <div class="rj-header-inner">
+      <div class="rj-logo-sm"><span class="rj-logo-sm-txt">RJ</span></div>
+      <span class="rj-brand">ROADSIDE JUSTICE</span>
+    </div>
+    <div class="rj-divider"></div>
+  </header>
+
+  <div class="calc-panel">
+    <div class="calc-bar-row">
+      <div class="calc-bar-track"><div class="calc-bar-fill"></div></div>
+      <span class="calc-pct">0%</span>
+    </div>
+    <div class="calc-chips">
+      <div class="chip" data-chip="1"><span class="chip-check">✓</span><span>Timing</span></div>
+      <div class="chip" data-chip="2"><span class="chip-check">✓</span><span>Injury</span></div>
+      <div class="chip" data-chip="3"><span class="chip-check">✓</span><span>Fault</span></div>
+      <div class="chip" data-chip="4"><span class="chip-check">✓</span><span>Treatment</span></div>
+      <div class="chip" data-chip="5"><span class="chip-check">✓</span><span>Representation</span></div>
+      <div class="chip" data-chip="6"><span class="chip-check">✓</span><span>Location</span></div>
+    </div>
+    <p class="calc-status">Reviewing representation...</p>
+  </div>
+
+  <p class="question">What state did the accident happen in?</p>
+
+  <div class="dropdown-wrap">
+    <select class="state-sel" id="state-select">
+      <option value="">Select state</option>
+      <optgroup label="── Top Selection ──">
+        <option value="Connecticut">Connecticut</option>
+      </optgroup>
+      <optgroup label="── All States ──">
+        <option value="Alabama">Alabama</option>
+        <option value="Alaska">Alaska</option>
+        <option value="Arizona">Arizona</option>
+        <option value="Arkansas">Arkansas</option>
+        <option value="California">California</option>
+        <option value="Colorado">Colorado</option>
+        <option value="Connecticut">Connecticut</option>
+        <option value="Delaware">Delaware</option>
+        <option value="Florida">Florida</option>
+        <option value="Georgia">Georgia</option>
+        <option value="Hawaii">Hawaii</option>
+        <option value="Idaho">Idaho</option>
+        <option value="Illinois">Illinois</option>
+        <option value="Indiana">Indiana</option>
+        <option value="Iowa">Iowa</option>
+        <option value="Kansas">Kansas</option>
+        <option value="Kentucky">Kentucky</option>
+        <option value="Louisiana">Louisiana</option>
+        <option value="Maine">Maine</option>
+        <option value="Maryland">Maryland</option>
+        <option value="Massachusetts">Massachusetts</option>
+        <option value="Michigan">Michigan</option>
+        <option value="Minnesota">Minnesota</option>
+        <option value="Mississippi">Mississippi</option>
+        <option value="Missouri">Missouri</option>
+        <option value="Montana">Montana</option>
+        <option value="Nebraska">Nebraska</option>
+        <option value="Nevada">Nevada</option>
+        <option value="New Hampshire">New Hampshire</option>
+        <option value="New Jersey">New Jersey</option>
+        <option value="New Mexico">New Mexico</option>
+        <option value="New York">New York</option>
+        <option value="North Carolina">North Carolina</option>
+        <option value="North Dakota">North Dakota</option>
+        <option value="Ohio">Ohio</option>
+        <option value="Oklahoma">Oklahoma</option>
+        <option value="Oregon">Oregon</option>
+        <option value="Pennsylvania">Pennsylvania</option>
+        <option value="Rhode Island">Rhode Island</option>
+        <option value="South Carolina">South Carolina</option>
+        <option value="South Dakota">South Dakota</option>
+        <option value="Tennessee">Tennessee</option>
+        <option value="Texas">Texas</option>
+        <option value="Utah">Utah</option>
+        <option value="Vermont">Vermont</option>
+        <option value="Virginia">Virginia</option>
+        <option value="Washington">Washington</option>
+        <option value="Washington DC">Washington DC</option>
+        <option value="West Virginia">West Virginia</option>
+        <option value="Wisconsin">Wisconsin</option>
+        <option value="Wyoming">Wyoming</option>
+      </optgroup>
+    </select>
+  </div>
+
+  <button class="next-btn" id="state-next-btn" onclick="handleStateNext()">Continue →</button>
+  <div class="spacer"></div>
+  <footer class="pg-footer">
+    <p>Attorney Advertising. Roadside Justice is not a law firm or insurer.</p>
+    <div class="footer-icons">
+      <a class="footer-icon-link" href="/privacy-policy" target="_blank" rel="noopener" aria-label="Privacy Policy" data-tooltip="Privacy Policy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </a>
+      <a class="footer-icon-link" href="/terms-of-use" target="_blank" rel="noopener" aria-label="Terms of Use" data-tooltip="Terms of Use">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      </a>
+    </div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     LOADING SCREEN
+══════════════════════════════════════════════ -->
+<div class="screen" id="screen-loading">
+  <header class="rj-header">
+    <div class="rj-header-inner">
+      <div class="rj-logo-sm"><span class="rj-logo-sm-txt">RJ</span></div>
+      <span class="rj-brand">ROADSIDE JUSTICE</span>
+    </div>
+    <div class="rj-divider"></div>
+  </header>
+
+  <div class="calc-panel">
+    <div class="calc-bar-row">
+      <div class="calc-bar-track"><div class="calc-bar-fill" style="width:100%"></div></div>
+      <span class="calc-pct">100%</span>
+    </div>
+    <div class="calc-chips">
+      <div class="chip lit" data-chip="1"><span class="chip-check">✓</span><span>Timing</span></div>
+      <div class="chip lit" data-chip="2"><span class="chip-check">✓</span><span>Injury</span></div>
+      <div class="chip lit" data-chip="3"><span class="chip-check">✓</span><span>Fault</span></div>
+      <div class="chip lit" data-chip="4"><span class="chip-check">✓</span><span>Treatment</span></div>
+      <div class="chip lit" data-chip="5"><span class="chip-check">✓</span><span>Representation</span></div>
+      <div class="chip lit" data-chip="6"><span class="chip-check">✓</span><span>Location</span></div>
+    </div>
+    <p class="calc-status" id="loading-status">Reviewing your answers...</p>
+  </div>
+
+  <div class="loading-wrap">
+    <div class="spinner"></div>
+  </div>
+
+  <div class="spacer"></div>
+  <footer class="pg-footer">
+    <p>Attorney Advertising. Roadside Justice is not a law firm or insurer.</p>
+    <div class="footer-icons">
+      <a class="footer-icon-link" href="/privacy-policy" target="_blank" rel="noopener" aria-label="Privacy Policy" data-tooltip="Privacy Policy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </a>
+      <a class="footer-icon-link" href="/terms-of-use" target="_blank" rel="noopener" aria-label="Terms of Use" data-tooltip="Terms of Use">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      </a>
+    </div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     CONTACT SCREEN
+══════════════════════════════════════════════ -->
+<div class="screen" id="screen-contact">
+  <header class="rj-header">
+    <div class="rj-header-inner">
+      <div class="rj-logo-sm"><span class="rj-logo-sm-txt">RJ</span></div>
+      <span class="rj-brand">ROADSIDE JUSTICE</span>
+    </div>
+    <div class="rj-divider"></div>
+  </header>
+
+  <h2 class="headline" style="font-size:clamp(20px,4.5vw,28px);">
+    Your <span class="hl-y">Estimate</span> Is Ready.<br>Where Should We Send It?
+  </h2>
+
+  <form class="form-fields" id="lead-form" onsubmit="handleSubmit(event)" style="margin-top:24px;" novalidate>
+    <div class="field-row">
+      <div class="fgroup">
+        <label class="flabel" for="f-first">First Name *</label>
+        <input class="finput" type="text" id="f-first" placeholder="Jane" required autocomplete="given-name">
+      </div>
+      <div class="fgroup">
+        <label class="flabel" for="f-last">Last Name *</label>
+        <input class="finput" type="text" id="f-last" placeholder="Smith" required autocomplete="family-name">
+      </div>
+    </div>
+    <div class="fgroup">
+      <label class="flabel" for="f-phone">Mobile Phone *</label>
+      <input class="finput" type="tel" id="f-phone" placeholder="(555) 000-0000" required autocomplete="tel" inputmode="tel">
+    </div>
+    <div class="fgroup">
+      <label class="flabel" for="f-email">Email (optional)</label>
+      <input class="finput" type="email" id="f-email" placeholder="jane@email.com" autocomplete="email">
+    </div>
+
+    <p class="disclosure">
+      By clicking "GET MY ESTIMATE NOW", I confirm the information above is mine and I give my express written consent to
+      Roadside Justice and the participating law firms listed in our
+      <a href="/sponsors" target="_blank" rel="noopener noreferrer nofollow">Partner List</a>
+      to contact me by call, text, and email at the number and email provided, including by autodialed and prerecorded
+      messages, about my accident. Consent is not a condition of any purchase or of receiving legal services.
+      Message and data rates may apply. See our
+      <a href="/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> and
+      <a href="/terms-of-use" target="_blank" rel="noopener">Terms of Use</a>.
+    </p>
+
+    <button class="submit-btn" type="submit" id="submit-btn">GET MY ESTIMATE NOW</button>
+  </form>
+
+  <div class="spacer"></div>
+  <footer class="pg-footer">
+    <p>Attorney Advertising. Roadside Justice is an informational accident-support service and is not a law firm, government agency, or insurer. Responses may be shared with participating attorneys in our network. The estimate is general information only, not legal advice, and does not guarantee any outcome. Prior results do not guarantee a similar outcome.</p>
+    <div class="footer-icons">
+      <a class="footer-icon-link" href="/privacy-policy" target="_blank" rel="noopener" aria-label="Privacy Policy" data-tooltip="Privacy Policy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </a>
+      <a class="footer-icon-link" href="/terms-of-use" target="_blank" rel="noopener" aria-label="Terms of Use" data-tooltip="Terms of Use">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      </a>
+    </div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     THANK YOU
+══════════════════════════════════════════════ -->
+<div class="screen" id="screen-thankyou">
+  <header class="rj-header">
+    <div class="rj-header-inner">
+      <div class="rj-logo-sm"><span class="rj-logo-sm-txt">RJ</span></div>
+      <span class="rj-brand">ROADSIDE JUSTICE</span>
+    </div>
+    <div class="rj-divider"></div>
+  </header>
+
+  <div class="check-circle" style="margin-top:8px;">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#041A36" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"/>
+    </svg>
+  </div>
+
+  <h2 class="headline" id="thank-headline" style="font-size:clamp(20px,4.8vw,28px); margin-top:4px;">
+    Thanks. Your Claim Estimate and Legal Case Review Are <span class="hl-y">IN PROGRESS.</span>
+  </h2>
+
+  <p class="body-txt mt16" style="max-width:420px;">Here's what happens next:</p>
+
+  <div class="steps-wrap">
+    <div class="step-row">
+      <div class="step-num done">✓</div>
+      <div class="step-content">
+        <div class="step-badge">Done</div>
+        <div class="step-text">Your answers are submitted and your claim summary is complete.</div>
+      </div>
+    </div>
+    <div class="step-row">
+      <div class="step-num pending">02</div>
+      <div class="step-content">
+        <div class="step-text">Your case goes to legal review — a licensed attorney assesses your claim details.</div>
+      </div>
+    </div>
+    <div class="step-row">
+      <div class="step-num pending">03</div>
+      <div class="step-content">
+        <div class="step-text">An attorney's office reaches out to walk you through your estimate and your options.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="watch-panel">
+    <div class="watch-icon">📞</div>
+    <div>
+      <div class="watch-title">Watch for the call</div>
+      <div class="watch-text">It may show up as an unfamiliar or unknown number. Answer if you can — the first call is usually brief and has no commitment.</div>
+    </div>
+  </div>
+
+  <div class="checklist-wrap">
+    <div class="checklist-title">Have these ready when they call:</div>
+    <ul class="checklist">
+      <li>Your accident date and location</li>
+      <li>Your insurance policy information</li>
+      <li>Photos or accident documentation if you have them</li>
+      <li>Any medical records or receipts related to the accident</li>
+    </ul>
+  </div>
+
+  <div class="settle-note">
+    If you've already received a settlement offer from an insurance company, do not accept or sign anything before speaking with an attorney.
+  </div>
+
+  <div class="spacer"></div>
+  <footer class="pg-footer">
+    <p>Attorney Advertising. Roadside Justice is an informational accident-support service and is not a law firm, government agency, or insurer. Responses may be shared with participating attorneys in our network. The estimate is general information only, not legal advice, and does not guarantee any outcome.</p>
+    <div class="footer-icons">
+      <a class="footer-icon-link" href="/privacy-policy" target="_blank" rel="noopener" aria-label="Privacy Policy" data-tooltip="Privacy Policy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </a>
+      <a class="footer-icon-link" href="/terms-of-use" target="_blank" rel="noopener" aria-label="Terms of Use" data-tooltip="Terms of Use">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      </a>
+    </div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════ -->
+<script>
+  /* ── CONFIG ── replace before launch ───────── */
+  const WEBHOOK_URL = 'REPLACE_WEBHOOK_URL';
+  const PARTNER_LIST_URL = '/sponsors';
+
+  /* Disclosure/consent text stored verbatim for the payload */
+  const CONSENT_TEXT = "By clicking \"GET MY ESTIMATE NOW\", I confirm the information above is mine and I give my express written consent to Roadside Justice and the participating law firms listed in our Partner List to contact me by call, text, and email at the number and email provided, including by autodialed and prerecorded messages, about my accident. Consent is not a condition of any purchase or of receiving legal services. Message and data rates may apply. See our Privacy Policy and Terms of Use.";
+
+  /* ── STATE ──────────────────────────────────── */
+  const ans = {};
+  let quizStarted = false;
+  let msgTimer = null;
+  let answeredCount = 0;
+
+  /* ── UTM / TRACKING PARAMS ──────────────────── */
+  const qp = new URLSearchParams(window.location.search);
+  const hidden = {
+    utm_source:   qp.get('utm_source')   || '',
+    utm_medium:   qp.get('utm_medium')   || '',
+    utm_campaign: qp.get('utm_campaign') || '',
+    utm_content:  qp.get('utm_content')  || '',
+    utm_term:     qp.get('utm_term')     || '',
+    fbclid:       qp.get('fbclid')       || '',
+    gclid:        qp.get('gclid')        || '',
+    campaign_id:  qp.get('campaign_id')  || '',
+    adset_id:     qp.get('adset_id')     || '',
+    ad_id:        qp.get('ad_id')        || '',
+    placement:    qp.get('placement')    || '',
+  };
+
+  /* ── INIT ANSWER BUTTON HANDLERS ────────────── */
+  document.querySelectorAll('.answers[data-q]').forEach(container => {
+    const q = parseInt(container.dataset.q, 10);
+    container.querySelectorAll('.ans-btn').forEach(btn => {
+      btn.addEventListener('click', () => pickAnswer(q, btn.dataset.val, btn));
+    });
+  });
+
+  /* ── NAVIGATION ─────────────────────────────── */
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const el = document.getElementById('screen-' + id);
+    if (el) { el.classList.add('active'); window.scrollTo({ top: 0, behavior: 'instant' }); }
+  }
+
+  /* ── CALC PANEL ─────────────────────────────── */
+  const CALC_STATUS_MSGS = [
+    'Calculator ready',
+    'Reviewing accident timing...',
+    'Reviewing injury details...',
+    'Reviewing fault details...',
+    'Reviewing medical history...',
+    'Reviewing representation...',
+    'Finalizing your estimate...',
+  ];
+
+  function updateCalcPanel(n) {
+    const pct = Math.round((n / 6) * 100);
+
+    /* Update all progress bars and percentages */
+    document.querySelectorAll('.calc-bar-fill').forEach(el => {
+      el.style.width = pct + '%';
+    });
+    document.querySelectorAll('.calc-pct').forEach(el => {
+      el.textContent = pct + '%';
+    });
+
+    /* Light up chips up to n */
+    for (let i = 1; i <= 6; i++) {
+      document.querySelectorAll('.chip[data-chip="' + i + '"]').forEach(chip => {
+        if (i <= n) chip.classList.add('lit');
+        else chip.classList.remove('lit');
+      });
+    }
+
+    /* Update status text (skip loading screen's status element) */
+    const statusMsg = CALC_STATUS_MSGS[n] || 'Finalizing your estimate...';
+    document.querySelectorAll('.calc-status:not(#loading-status)').forEach(el => {
+      el.textContent = statusMsg;
+    });
+
+    /* Announce to screen readers */
+    const announce = document.getElementById('progress-announce');
+    if (announce) announce.textContent = statusMsg + ' — ' + pct + '% complete';
+  }
+
+  /* ── ANSWER SELECTION ───────────────────────── */
+  function pickAnswer(question, value, btn) {
+    btn.closest('.answers').querySelectorAll('.ans-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    ans['q' + question] = value;
+
+    if (!quizStarted) {
+      quizStarted = true;
+      _fbq('trackCustom', 'QuizStart');
+      _gtag('event', 'quiz_start');
+    }
+
+    savePartial();
+    setTimeout(() => advance(question, value), 300);
+  }
+
+  function advance(question, value) {
+    answeredCount = question;
+    updateCalcPanel(question);
+    showScreen(question + 1);
+  }
+
+  /* ── STATE DROPDOWN ─────────────────────────── */
+  function handleStateNext() {
+    const state = document.getElementById('state-select').value;
+    if (!state) { alert('Please select a state.'); return; }
+    ans.q6 = state;
+    ans.accident_state = state;
+    savePartial();
+    updateCalcPanel(6);
+    showScreen('loading');
+    startLoadingMessages();
+    setTimeout(() => {
+      clearInterval(msgTimer);
+      showScreen('contact');
+    }, 2500);
+  }
+
+  /* ── LOADING MESSAGES ───────────────────────── */
+  const LOAD_MSGS = [
+    'Reviewing your answers...',
+    'Calculating your claim estimate...',
+    'Preparing your legal case review...',
+  ];
+
+  function startLoadingMessages() {
+    clearInterval(msgTimer);
+    let idx = 0;
+    const el = document.getElementById('loading-status');
+    if (el) { el.textContent = LOAD_MSGS[0]; idx = 1; }
+    msgTimer = setInterval(() => {
+      if (el) el.textContent = LOAD_MSGS[idx % LOAD_MSGS.length];
+      idx++;
+    }, 850);
+  }
+
+  /* ── FORM SUBMISSION ────────────────────────── */
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault();
+
+    const firstName = document.getElementById('f-first').value.trim();
+    const lastName  = document.getElementById('f-last').value.trim();
+    const phone     = document.getElementById('f-phone').value.trim();
+    const email     = document.getElementById('f-email').value.trim();
+
+    if (!firstName || !lastName) { alert('Please enter your first and last name.'); return; }
+
+    const digits = phone.replace(/\D/g, '');
+    if (digits.length < 10) { alert('Please enter a valid 10-digit US phone number.'); return; }
+    if (/^1?555555/.test(digits)) { alert('Please enter a valid phone number.'); return; }
+
+    /* Internal qualification — does not change the user flow */
+    const disqualifyReasons = [];
+    if (ans.q2 === 'No')             disqualifyReasons.push('no_injury');
+    if (ans.q3 === 'Fully my fault') disqualifyReasons.push('fully_at_fault');
+    if (ans.q5 === 'Yes')            disqualifyReasons.push('already_represented');
+    const leadStatus = disqualifyReasons.length === 0 ? 'qualified' : 'unqualified';
+    const routeTo    = (ans.accident_state === 'Connecticut') ? 'primary_buyer' : 'other_state_buyer';
+
+    const payload = {
+      ...ans,
+      ...hidden,
+      first_name:        firstName,
+      last_name:         lastName,
+      phone:             digits,
+      email:             email,
+      consent_text:      CONSENT_TEXT,
+      lead_status:       leadStatus,
+      disqualify_reasons: disqualifyReasons,
+      route_to:          routeTo,
+      timestamp:         new Date().toISOString(),
+      page_url:          window.location.href,
+    };
+
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    btn.textContent = 'Submitting...';
+
+    /* Conditional pixel events based on qualification */
+    if (leadStatus === 'qualified') {
+      _fbq('track', 'Lead');
+      _gtag('event', 'generate_lead');
+    } else {
+      _fbq('trackCustom', 'LeadUnqualified');
+      _gtag('event', 'lead_unqualified');
+    }
+
+    /* Personalize thank-you headline */
+    const headline = document.getElementById('thank-headline');
+    if (headline) {
+      const safeName = escapeHtml(firstName);
+      headline.innerHTML = safeName
+        ? 'Thanks, ' + safeName + '. Your Claim Estimate and Legal Case Review Are <span class="hl-y">IN PROGRESS.</span>'
+        : 'Thanks. Your Claim Estimate and Legal Case Review Are <span class="hl-y">IN PROGRESS.</span>';
+    }
+
+    /* Webhook submit */
+    fetch(WEBHOOK_URL, {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify(payload),
+    })
+    .catch(() => {})
+    .finally(() => {
+      showScreen('thankyou');
+    });
+  }
+
+  /* ── PARTIAL / ABANDONED SAVE ───────────────── */
+  function savePartial() {
+    if (!WEBHOOK_URL || WEBHOOK_URL === 'REPLACE_WEBHOOK_URL') return;
+    try {
+      const payload = { ...ans, ...hidden, partial: true, timestamp: new Date().toISOString() };
+      navigator.sendBeacon(WEBHOOK_URL, JSON.stringify(payload));
+    } catch (_) {}
+  }
+
+  /* ── PIXEL / GA4 HELPERS ────────────────────── */
+  function _fbq(...args) {
+    try { if (typeof fbq !== 'undefined') fbq(...args); } catch (_) {}
+  }
+  function _gtag(...args) {
+    try { if (typeof gtag !== 'undefined') gtag(...args); } catch (_) {}
+  }
+</script>
+</body>
+</html>

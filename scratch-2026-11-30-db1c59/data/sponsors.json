@@ -1,0 +1,13 @@
+{
+  "updated": "2026-12-01",
+  "firms": [
+    {
+      "_comment": "TODO: Replace this placeholder with the real firm name, attorney, states, and website. Set active:true when ready to display.",
+      "name": "Placeholder Law Group",
+      "attorney": "",
+      "states": ["Connecticut"],
+      "website": "",
+      "active": false
+    }
+  ]
+}

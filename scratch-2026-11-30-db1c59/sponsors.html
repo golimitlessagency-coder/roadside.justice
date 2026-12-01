@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sponsors | Roadside Justice</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy:      #082B57;
+      --deep-navy: #041A36;
+      --road-blue: #0B3D78;
+      --yellow:    #FFC928;
+      --white:     #FFFFFF;
+      --soft-gray: #F3F6FA;
+    }
+    *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+    body {
+      font-family:'Inter',Arial,sans-serif;
+      background:var(--soft-gray); color:var(--deep-navy);
+      -webkit-font-smoothing:antialiased;
+    }
+
+    /* ── HEADER ── */
+    .page-header {
+      background:var(--navy);
+      padding:20px 20px 0;
+      display:flex; flex-direction:column; align-items:center;
+    }
+    .ph-brand {
+      display:flex; align-items:center; gap:10px;
+      margin-bottom:16px;
+    }
+    .ph-logo {
+      width:40px; height:40px; border-radius:50%;
+      border:2px solid var(--yellow);
+      background:var(--road-blue);
+      display:flex; align-items:center; justify-content:center;
+      flex-shrink:0;
+    }
+    .ph-logo-txt {
+      font-family:'Montserrat',Arial,sans-serif;
+      font-weight:900; font-size:7px; color:var(--yellow);
+      text-transform:uppercase; text-align:center;
+      letter-spacing:.5px; line-height:1.4;
+    }
+    .ph-name {
+      font-family:'Montserrat',Arial,sans-serif;
+      font-weight:800; font-size:15px; color:var(--white);
+      letter-spacing:2px; text-transform:uppercase;
+    }
+    .ph-line {
+      width:100%; height:1px; background:rgba(255,255,255,.18);
+      margin-bottom:20px;
+    }
+    .page-title {
+      font-family:'Montserrat',Arial,sans-serif; font-weight:900;
+      font-size:clamp(20px,5vw,28px); color:var(--white);
+      text-align:center; padding-bottom:22px;
+    }
+    .page-title span { color:var(--yellow); }
+
+    /* ── CONTENT ── */
+    .content-wrap {
+      max-width:760px; margin:32px auto 40px;
+      padding:0 20px;
+    }
+    .card {
+      background:var(--white);
+      border-radius:16px;
+      padding:36px 32px;
+      box-shadow:0 2px 16px rgba(8,43,87,.08);
+    }
+
+    .disclosure-block {
+      padding-bottom:24px;
+      border-bottom:3px solid var(--yellow);
+      margin-bottom:28px;
+    }
+    .disclosure-block p {
+      font-size:15px; line-height:1.75; color:#1a2d4a;
+    }
+
+    h2.section-heading {
+      font-family:'Montserrat',Arial,sans-serif; font-weight:800;
+      font-size:16px; color:var(--navy);
+      margin:0 0 10px;
+      padding-bottom:6px;
+      border-bottom:3px solid var(--yellow);
+      display:inline-block;
+    }
+
+    p { font-size:15px; line-height:1.75; color:#1a2d4a; margin-bottom:12px; }
+    strong { color:var(--navy); }
+    a { color:var(--road-blue); }
+
+    /* ── FIRM LIST ── */
+    #firm-list {
+      display:flex; flex-direction:column; gap:16px;
+      margin-top:16px;
+    }
+    .firm-row {
+      border:1px solid rgba(8,43,87,.1);
+      border-radius:12px;
+      padding:16px 20px;
+      background:#f8fafd;
+    }
+    .firm-name {
+      font-family:'Montserrat',Arial,sans-serif;
+      font-weight:700; font-size:15px; color:var(--navy);
+      margin-bottom:4px;
+    }
+    .firm-attorney {
+      font-size:13.5px; color:#4a6080; margin-bottom:8px;
+    }
+    .firm-states {
+      display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;
+    }
+    .state-pill {
+      background:rgba(11,61,120,.1);
+      color:var(--road-blue);
+      font-size:11px; font-weight:600;
+      letter-spacing:.4px; padding:3px 9px;
+      border-radius:100px;
+    }
+    .firm-website {
+      font-size:12.5px; color:var(--road-blue);
+      text-decoration:underline;
+    }
+    .list-updated {
+      font-size:12px; color:#8a9bb0;
+      text-align:right; margin-top:12px;
+    }
+    .empty-msg {
+      font-size:15px; color:#6b82a0;
+      padding:20px 0; text-align:center;
+    }
+
+    /* ── BACK BUTTON ── */
+    .back-wrap {
+      text-align:center; margin-top:28px;
+    }
+    .back-btn {
+      background:var(--yellow); color:var(--deep-navy);
+      border:none; border-radius:10px;
+      padding:14px 28px;
+      font-family:'Montserrat',Arial,sans-serif;
+      font-size:15px; font-weight:800; letter-spacing:.5px;
+      cursor:pointer; text-decoration:none; display:inline-block;
+      transition:transform .15s, box-shadow .15s;
+    }
+    .back-btn:hover {
+      transform:translateY(-2px);
+      box-shadow:0 6px 20px rgba(255,201,40,.35);
+    }
+
+    /* ── FOOTER ── */
+    .pg-footer {
+      background:var(--deep-navy); padding:20px; text-align:center;
+    }
+    .pg-footer p {
+      font-size:10.5px; color:rgba(255,255,255,.33);
+      line-height:1.65; max-width:620px; margin:0 auto;
+    }
+    .footer-icons {
+      display:flex; justify-content:center; gap:20px; margin-top:14px;
+    }
+    .footer-icon-link {
+      position:relative;
+      display:flex; align-items:center; justify-content:center;
+      width:36px; height:36px;
+      color:rgba(255,255,255,.5);
+      text-decoration:none;
+      transition:color .2s, transform .2s;
+    }
+    .footer-icon-link:hover, .footer-icon-link:focus {
+      color:rgba(255,255,255,.9);
+      transform:scale(1.12);
+      outline:none;
+    }
+    .footer-icon-link svg { width:20px; height:20px; }
+    .footer-icon-link::after {
+      content:attr(data-tooltip);
+      position:absolute; bottom:calc(100% + 6px);
+      left:50%; transform:translateX(-50%);
+      background:rgba(4,26,54,.96);
+      color:var(--white);
+      font-size:11px; font-weight:500;
+      padding:4px 9px; border-radius:6px;
+      white-space:nowrap;
+      opacity:0; pointer-events:none;
+      transition:opacity .2s;
+      border:1px solid rgba(255,255,255,.12);
+    }
+    .footer-icon-link:hover::after,
+    .footer-icon-link:focus::after { opacity:1; }
+
+    @media(max-width:520px){
+      .card { padding:24px 18px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="page-header">
+  <div class="ph-brand">
+    <div class="ph-logo">
+      <!-- <img src="logo.png" alt="Roadside Justice"> -->
+      <span class="ph-logo-txt">RJ</span>
+    </div>
+    <span class="ph-name">ROADSIDE JUSTICE</span>
+  </div>
+  <div class="ph-line"></div>
+  <h1 class="page-title">Participating <span>SPONSORS</span></h1>
+</header>
+
+<div class="content-wrap">
+  <div class="card">
+
+    <div class="disclosure-block">
+      <p>Roadside Justice is a joint advertiser that connects consumers with independent attorneys. Roadside Justice is not a law firm, does not provide legal advice, and does not endorse or recommend any attorney. No attorney-client relationship is formed by using this website or its services. Past results do not guarantee future outcomes. These attorneys participate in the Roadside Justice joint advertising program and have paid for promotional placement on this site. Selection of an attorney is solely at the consumer's discretion.</p>
+    </div>
+
+    <h2 class="section-heading">Participating Law Firms</h2>
+
+    <div id="firm-list">
+      <p class="empty-msg">Loading sponsor list…</p>
+    </div>
+    <p class="list-updated" id="list-updated"></p>
+
+    <div class="back-wrap">
+      <a class="back-btn" href="/">← BACK TO CASE CALCULATOR</a>
+    </div>
+  </div>
+</div>
+
+<footer class="pg-footer">
+  <p>Attorney Advertising. Roadside Justice is an informational accident-support service and is not a law firm, government agency, or insurer. These law firms have paid for promotional placement. Prior results do not guarantee a similar outcome.</p>
+  <div class="footer-icons">
+    <a class="footer-icon-link" href="/privacy-policy" target="_blank" rel="noopener" aria-label="Privacy Policy" data-tooltip="Privacy Policy">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    </a>
+    <a class="footer-icon-link" href="/terms-of-use" target="_blank" rel="noopener" aria-label="Terms of Use" data-tooltip="Terms of Use">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+    </a>
+  </div>
+</footer>
+
+<script>
+  async function renderSponsors() {
+    const listEl    = document.getElementById('firm-list');
+    const updatedEl = document.getElementById('list-updated');
+
+    try {
+      const res  = await fetch('/data/sponsors.json');
+      if (!res.ok) throw new Error('fetch failed');
+      const data = await res.json();
+
+      if (data.updated) {
+        updatedEl.textContent = 'Last updated: ' + data.updated;
+      }
+
+      const active = (data.firms || []).filter(f => f.active);
+
+      if (active.length === 0) {
+        listEl.innerHTML = '<p class="empty-msg">Our participating law firm list is being updated.</p>';
+        return;
+      }
+
+      /* Connecticut firms first, then alphabetical */
+      active.sort((a, b) => {
+        const aCtFirst = (a.states || []).some(s => s === 'Connecticut' || s === 'All');
+        const bCtFirst = (b.states || []).some(s => s === 'Connecticut' || s === 'All');
+        if (aCtFirst && !bCtFirst) return -1;
+        if (!aCtFirst && bCtFirst) return  1;
+        return a.name.localeCompare(b.name);
+      });
+
+      listEl.innerHTML = active.map(firm => {
+        const pills   = (firm.states || []).map(s => `<span class="state-pill">${escHtml(s)}</span>`).join('');
+        const attyRow = firm.attorney ? `<div class="firm-attorney">${escHtml(firm.attorney)}</div>` : '';
+        const siteRow = firm.website  ? `<a class="firm-website" href="${escHtml(firm.website)}" target="_blank" rel="noopener noreferrer nofollow">Visit Website ↗</a>` : '';
+        return `<div class="firm-row">
+          <div class="firm-name">${escHtml(firm.name)}</div>
+          ${attyRow}
+          <div class="firm-states">${pills}</div>
+          ${siteRow}
+        </div>`;
+      }).join('');
+
+    } catch (_) {
+      listEl.innerHTML = '<p class="empty-msg">Our participating law firm list is being updated.</p>';
+    }
+  }
+
+  function escHtml(s) {
+    return String(s).replace(/[&<>"']/g, m =>
+      ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  renderSponsors();
+</script>
+</body>
+</html>
