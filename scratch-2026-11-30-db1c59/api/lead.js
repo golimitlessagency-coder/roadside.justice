@@ -1,0 +1,157 @@
+// Vercel Serverless Function: POST /api/lead
+// Receives quiz/contact payloads from the landing page, decides routing on the SERVER
+// (never trusting the browser), and forwards the lead to a webhook (Google Apps Script or Zapier).
+//
+// Environment Variables (set in Vercel -> Settings -> Environment Variables):
+//   LEAD_WEBHOOK_URL           (required)  Apps Script Web App URL, or a Zapier Catch Hook
+//   LEAD_WEBHOOK_SECRET        (optional)  shared secret, sent in the body; Apps Script checks it
+//   LEAD_PARTIAL_WEBHOOK_URL   (optional)  where to send partial quiz progress (no contact info)
+
+const MAX_STR = 500;
+
+const s = (v, max = MAX_STR) =>
+  typeof v === 'string' ? v.trim().slice(0, max) : '';
+
+function parseBody(req) {
+  const b = req.body;
+  if (b && typeof b === 'object') return b;
+  if (typeof b === 'string') {
+    try { return JSON.parse(b); } catch (_) { return null; }
+  }
+  return null;
+}
+
+// Browsers send Origin on cross-origin POSTs. Reject when it does not match our own host.
+function sameOrigin(req) {
+  const origin = req.headers.origin;
+  if (!origin) return true; // sendBeacon / same-origin requests may omit it
+  try {
+    return new URL(origin).host === req.headers.host;
+  } catch (_) {
+    return false;
+  }
+}
+
+// Success = HTTP ok AND the webhook says so ({ok:true} from Apps Script, {status:"success"} from Zapier).
+async function forward(url, payload) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 10000);
+    try {
+      const r = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: ctrl.signal,
+        redirect: 'follow',
+      });
+      clearTimeout(timer);
+      if (r.ok) {
+        const text = await r.text();
+        try {
+          const j = JSON.parse(text);
+          if (j && (j.ok === true || j.status === 'success')) return true;
+        } catch (_) { /* non-JSON response: treat as failure */ }
+      }
+    } catch (_) {
+      clearTimeout(timer);
+    }
+  }
+  return false;
+}
+
+// Keep only known fields so arbitrary client data never reaches downstream systems.
+const TRACKING_FIELDS = [
+  'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
+  'fbclid', 'gclid', 'campaign_id', 'adset_id', 'ad_id', 'placement',
+];
+const ANSWER_FIELDS = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'accident_state'];
+
+function pick(d, fields) {
+  const out = {};
+  for (const f of fields) out[f] = s(d[f]);
+  return out;
+}
+
+/* ── ROUTING RULES (single source of truth on the server) ──────────────────
+   Qualified  = had an injury (q2 != "No"), not fully at fault (q3), not already represented (q5).
+   Goes to the buyer ONLY when qualified AND the accident state is Connecticut.
+   Everything else is still recorded and emailed to the owner only.        */
+function routeLead(a) {
+  const reasons = [];
+  if (a.q2 === 'No')             reasons.push('no_injury');
+  if (a.q3 === 'Fully my fault') reasons.push('fully_at_fault');
+  if (a.q5 === 'Yes')            reasons.push('already_represented');
+  const qualified = reasons.length === 0;
+  const isCT = a.accident_state === 'Connecticut';
+  return {
+    lead_status: qualified ? 'qualified' : 'unqualified',
+    disqualify_reasons: reasons,
+    send_to_buyer: qualified && isCT,
+    route_to: qualified && isCT ? 'buyer_connecticut' : (qualified ? 'owner_only_other_state' : 'owner_only_unqualified'),
+  };
+}
+
+module.exports = async function handler(req, res) {
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST');
+    return res.status(405).json({ ok: false });
+  }
+  if (!sameOrigin(req)) return res.status(403).json({ ok: false });
+
+  const d = parseBody(req);
+  if (!d) return res.status(400).json({ ok: false, error: 'bad_request' });
+
+  // Honeypot: real users never fill this hidden field.
+  if (s(d.website)) return res.status(200).json({ ok: true });
+
+  const common = {
+    ...pick(d, ANSWER_FIELDS),
+    ...pick(d, TRACKING_FIELDS),
+    page_url: s(d.page_url, 1000),
+    timestamp: new Date().toISOString(),
+  };
+  const secret = process.env.LEAD_WEBHOOK_SECRET || '';
+
+  // Partial quiz progress: no contact details, separate (optional) webhook.
+  if (d.partial === true) {
+    const partialUrl = process.env.LEAD_PARTIAL_WEBHOOK_URL;
+    if (partialUrl) await forward(partialUrl, { ...common, partial: true, secret });
+    return res.status(204).end();
+  }
+
+  const phone = s(d.phone, 20).replace(/\D/g, '');
+  const first = s(d.first_name, 80);
+  const last = s(d.last_name, 80);
+  if (!first || !last || phone.length < 10 || phone.length > 11 || /^1?555555/.test(phone)) {
+    return res.status(400).json({ ok: false, error: 'invalid_fields' });
+  }
+
+  const lead = {
+    ...common,
+    ...routeLead(common),                  // server-decided; ignores lead_status/route_to from the browser
+    first_name: first,
+    last_name: last,
+    phone,
+    email: s(d.email, 200),
+    consent_text: s(d.consent_text, 2000),
+    event_id: s(d.event_id, 80),
+    ip: (req.headers['x-forwarded-for'] || '').split(',')[0].trim(),
+    user_agent: s(req.headers['user-agent'], 300),
+    secret,
+  };
+
+  const url = process.env.LEAD_WEBHOOK_URL;
+  if (!url) {
+    console.error('lead delivery not configured: LEAD_WEBHOOK_URL missing');
+    return res.status(500).json({ ok: false, error: 'not_configured' });
+  }
+
+  const ok = await forward(url, lead);
+  if (!ok) {
+    // Never log lead contents (PII). Log only that delivery failed.
+    console.error('lead delivery failed', { event_id: lead.event_id });
+    return res.status(502).json({ ok: false, error: 'delivery_failed' });
+  }
+  return res.status(200).json({ ok: true });
+};
