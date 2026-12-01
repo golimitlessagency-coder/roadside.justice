@@ -1254,9 +1254,19 @@
       ? crypto.randomUUID()
       : 'ev-' + Date.now() + '-' + Math.random().toString(16).slice(2);
 
+    /* Meta browser/click IDs, so the server-side Conversions API event can be matched to the ad click. */
+    const readCookie = (n) => {
+      const m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)'));
+      return m ? decodeURIComponent(m[1]) : '';
+    };
+    let fbcVal = readCookie('_fbc');
+    if (!fbcVal && hidden.fbclid) fbcVal = 'fb.1.' + Date.now() + '.' + hidden.fbclid;
+
     const payload = {
       ...ans,
       ...hidden,
+      fbp:               readCookie('_fbp'),
+      fbc:               fbcVal,
       first_name:        firstName,
       last_name:         lastName,
       phone:             digits,

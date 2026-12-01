@@ -6,8 +6,70 @@
 //   LEAD_WEBHOOK_URL           (required)  Apps Script Web App URL, or a Zapier Catch Hook
 //   LEAD_WEBHOOK_SECRET        (optional)  shared secret, sent in the body; Apps Script checks it
 //   LEAD_PARTIAL_WEBHOOK_URL   (optional)  where to send partial quiz progress (no contact info)
+//   META_CAPI_TOKEN            (optional)  Meta Conversions API access token. Without it, CAPI is skipped.
+//   META_PIXEL_ID              (optional)  defaults to the Roadside Justice pixel below
+//   META_TEST_EVENT_CODE       (optional)  Events Manager "Test events" code; set only while testing
+
+const crypto = require('crypto');
 
 const MAX_STR = 500;
+
+/* ── META CONVERSIONS API ────────────────────────────────────────────────────
+   Sends the same Lead / LeadUnqualified event the browser pixel fires, using the SAME event_id,
+   so Meta deduplicates the two. Only hashed contact details + technical identifiers are sent.
+   Quiz answers (injury, fault, treatment, lawyer) are deliberately NOT sent to Meta. */
+const META_PIXEL_ID_DEFAULT = '1550788670293188';
+const META_GRAPH_VERSION = 'v23.0';
+
+const sha256 = (v) => crypto.createHash('sha256').update(v).digest('hex');
+const hashed = (v) => (v ? [sha256(v)] : undefined);
+
+async function sendMetaEvent(lead, fbp, fbc) {
+  const token = process.env.META_CAPI_TOKEN;
+  if (!token || !lead.event_id) return;
+  const pixelId = process.env.META_PIXEL_ID || META_PIXEL_ID_DEFAULT;
+
+  // US numbers: Meta expects digits with country code, e.g. 12025550123.
+  const phone = lead.phone.length === 10 ? '1' + lead.phone : lead.phone;
+  const clean = (v) => (v || '').toLowerCase().trim();
+
+  const userData = {
+    ph: hashed(phone),
+    em: hashed(clean(lead.email)),
+    fn: hashed(clean(lead.first_name)),
+    ln: hashed(clean(lead.last_name)),
+    client_ip_address: lead.ip || undefined,
+    client_user_agent: lead.user_agent || undefined,
+    fbp: fbp || undefined,
+    fbc: fbc || undefined,
+  };
+
+  const body = {
+    data: [{
+      event_name: lead.lead_status === 'qualified' ? 'Lead' : 'LeadUnqualified',
+      event_time: Math.floor(Date.now() / 1000),
+      event_id: lead.event_id,
+      event_source_url: lead.page_url || undefined,
+      action_source: 'website',
+      user_data: userData,
+    }],
+  };
+  if (process.env.META_TEST_EVENT_CODE) body.test_event_code = process.env.META_TEST_EVENT_CODE;
+
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 4000);
+  try {
+    const r = await fetch(
+      `https://graph.facebook.com/${META_GRAPH_VERSION}/${pixelId}/events?access_token=${encodeURIComponent(token)}`,
+      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctrl.signal }
+    );
+    if (!r.ok) console.error('meta capi failed', { status: r.status, event_id: lead.event_id });
+  } catch (_) {
+    console.error('meta capi error', { event_id: lead.event_id });
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 /* ── CONSENT (TCPA) ─────────────────────────────────────────────────────────
    Canonical disclosure text. It MUST match the text shown on the form in index.html
@@ -171,5 +233,9 @@ module.exports = async function handler(req, res) {
     console.error('lead delivery failed', { event_id: lead.event_id });
     return res.status(502).json({ ok: false, error: 'delivery_failed' });
   }
+
+  // Best-effort: never fails the request. Errors are logged without personal data.
+  await sendMetaEvent(lead, s(d.fbp, 200), s(d.fbc, 200));
+
   return res.status(200).json({ ok: true });
 };
