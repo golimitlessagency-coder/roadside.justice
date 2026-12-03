@@ -1,0 +1,28 @@
+name: Fix Consent
+on:
+  workflow_dispatch:
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fix consent section
+        run: |
+          python3 << 'PYEOF'
+          with open('scratch-2026-11-30-db1c59/index.html', 'r') as f:
+              c = f.read()
+          c = c.replace('font-size:11.5px; color:#C9D4E5;', 'font-size:10px; color:#C9D4E5;')
+          c = c.replace('<a href="/sponsors" target="_blank" rel="noopener noreferrer nofollow">Partner List</a>', 'Partner List')
+          with open('scratch-2026-11-30-db1c59/index.html', 'w') as f:
+              f.write(c)
+          print('Done')
+          PYEOF
+      - name: Commit and push
+        run: |
+          git config user.email "github-actions@github.com"
+          git config user.name "GitHub Actions"
+          git add scratch-2026-11-30-db1c59/index.html
+          git diff --staged --quiet || git commit -m "Consent: smaller font, unlink partner list"
+          git push
