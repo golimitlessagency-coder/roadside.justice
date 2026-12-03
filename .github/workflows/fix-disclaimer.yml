@@ -8,14 +8,24 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Fix short disclaimers
-        run: sed -i 's|<p>Attorney Advertising. Roadside Justice is not a law firm or insurer.</p>|<p>Attorney Advertising. Roadside Justice is an informational accident-support service and is not a law firm, government agency, or insurer. Responses may be shared with participating attorneys in our network. The estimate is general information only, not legal advice, and does not guarantee any outcome. Prior results do not guarantee a similar outcome.</p>|g' scratch-2026-11-30/db1c59/index.html
-      - name: Fix partial disclaimer
-        run: sed -i 's|and does not guarantee any outcome.</p>|and does not guarantee any outcome. Prior results do not guarantee a similar outcome.</p>|g' scratch-2026-11-30-db1c59/index.html
-      - name: Verify and commit
+      - name: Fix disclaimers
         run: |
-          COUNT=$(grep -c "Prior results do not guarantee a similar outcome." scratch-2026-11-30-db1c59/index.html)
-          echo "Full disclaimer on $COUNT screens"
+          python3 << 'PYEOF'
+          with open('scratch-2026-11-30-db1c59/index.html', 'r') as f:
+              c = f.read()
+          SHORT = '<p>Attorney Advertising. Roadside Justice is not a law firm or insurer.</p>'
+          FULL = '<p>Attorney Advertising. Roadside Justice is an informational accident-support service and is not a law firm, government agency, or insurer. Responses may be shared with participating attorneys in our network. The estimate is general information only, not legal advice, and does not guarantee any outcome. Prior results do not guarantee a similar outcome.</p>'
+          PART = 'and does not guarantee any outcome.</p>'
+          FULL2 = 'and does not guarantee any outcome. Prior results do not guarantee a similar outcome.</p>'
+          c = c.replace(SHORT, FULL)
+          c = c.replace(PART, FULL2)
+          with open('scratch-2026-11-30-db1c59/index.html', 'w') as f:
+              f.write(c)
+          count = c.count('Prior results do not guarantee a similar outcome.')
+          print('Full disclaimer on ' + str(count) + ' screens')
+          PYEOF
+      - name: Commit and push
+        run: |
           git config user.email "github-actions@github.com"
           git config user.name "GitHub Actions"
           git add scratch-2026-11-30-db1c59/index.html
