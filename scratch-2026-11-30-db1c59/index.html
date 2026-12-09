@@ -1247,8 +1247,9 @@
 
     if (!firstName || !lastName) { alert('Please enter your first and last name.'); return; }
 
-    const digits = phone.replace(/\D/g, '');
-    if (digits.length < 10) { alert('Please enter a valid 10-digit US phone number.'); return; }
+    let digits = phone.replace(/\D/g, '');
+    if (digits.length === 11 && digits[0] === '1') digits = digits.slice(1);   /* allow +1 / 1 prefix */
+    if (digits.length !== 10) { alert('Please enter a valid 10-digit US phone number (no extra digits).'); return; }
     if (/^1?555555/.test(digits)) { alert('Please enter a valid phone number.'); return; }
 
     /* Internal qualification — does not change the user flow */
@@ -1308,6 +1309,12 @@
     })
     .then(res => {
       clearTimeout(timer);
+      if (res.status === 400) {
+        btn.disabled = false;
+        btn.textContent = 'GET MY ESTIMATE NOW';
+        alert('Please check your name and 10-digit US phone number, then try again.');
+        return;
+      }
       if (!res.ok) throw new Error('delivery_failed');
 
       /* Pixel events fire only after the lead was accepted. event_id lets Meta dedupe with Conversions API later. */

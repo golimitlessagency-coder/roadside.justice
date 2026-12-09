@@ -206,16 +206,18 @@ module.exports = async function handler(req, res) {
     return res.status(204).end();
   }
 
-  const phone = s(d.phone, 20).replace(/\D/g, '');
+  let phone = s(d.phone, 20).replace(/\D/g, '');
+  if (phone.length === 11 && phone[0] === '1') phone = phone.slice(1);
   const first = s(d.first_name, 80);
   const last = s(d.last_name, 80);
-  if (!first || !last || phone.length < 10 || phone.length > 11 || /^1?555555/.test(phone)) {
-    return res.status(400).json({ ok: false, error: 'invalid_fields' });
-  }
+  const invalid = !first || !last || phone.length !== 10 || /^1?555555/.test(phone);
+  const routing = invalid
+    ? { lead_status: 'invalid_submission', disqualify_reasons: ['invalid_fields'], send_to_buyer: false, route_to: 'owner_only_invalid' }
+    : routeLead(common);
 
   const lead = {
     ...common,
-    ...routeLead(common),                  // server-decided; ignores lead_status/route_to from the browser
+    ...routing,                            // server-decided; ignores lead_status/route_to from the browser
     first_name: first,
     last_name: last,
     phone,
@@ -235,6 +237,10 @@ module.exports = async function handler(req, res) {
   }
 
   const ok = await forward(url, lead);
+  if (invalid) {
+    // Saved + emailed to the owner only (never the buyer, no Meta event). Browser is told to fix the fields.
+    return res.status(400).json({ ok: false, error: 'invalid_fields' });
+  }
   if (!ok) {
     // Never log lead contents (PII). Log only that delivery failed.
     console.error('lead delivery failed', { event_id: lead.event_id });
