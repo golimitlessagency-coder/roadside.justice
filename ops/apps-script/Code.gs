@@ -35,7 +35,7 @@ var LEAD_COLUMNS = [
 var BUYER_SHEET = 'Leads';
 var BUYER_COLUMNS = [
   'received_at', 'first_name', 'last_name', 'phone', 'email', 'accident_state',
-  'q1_timing', 'q2_injured', 'q3_fault', 'q4_medical', 'q5_has_lawyer', 'trustedform_cert_url'
+  'q1_timing', 'q2_injured', 'q3_fault', 'q4_medical', 'q5_has_lawyer'
 ];
 
 var PARTIAL_COLUMNS = [
