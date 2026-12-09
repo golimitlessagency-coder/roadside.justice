@@ -28,14 +28,14 @@ var LEAD_COLUMNS = [
   'disqualify_reasons', 'consent_text',
   'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
   'fbclid', 'gclid', 'campaign_id', 'adset_id', 'ad_id', 'placement',
-  'page_url', 'ip', 'user_agent'
+  'page_url', 'ip', 'user_agent', 'trustedform_cert_url'
 ];
 
 // What the buyer is allowed to see (no tracking data, no IP, no unqualified or out-of-state leads).
 var BUYER_SHEET = 'Leads';
 var BUYER_COLUMNS = [
   'received_at', 'first_name', 'last_name', 'phone', 'email', 'accident_state',
-  'q1_timing', 'q2_injured', 'q3_fault', 'q4_medical', 'q5_has_lawyer'
+  'q1_timing', 'q2_injured', 'q3_fault', 'q4_medical', 'q5_has_lawyer', 'trustedform_cert_url'
 ];
 
 var PARTIAL_COLUMNS = [
@@ -101,7 +101,8 @@ function doPost(e) {
       utm_content: data.utm_content, utm_term: data.utm_term,
       fbclid: data.fbclid, gclid: data.gclid, campaign_id: data.campaign_id,
       adset_id: data.adset_id, ad_id: data.ad_id, placement: data.placement,
-      page_url: data.page_url, ip: data.ip, user_agent: data.user_agent
+      page_url: data.page_url, ip: data.ip, user_agent: data.user_agent,
+      trustedform_cert_url: data.trustedform_cert_url
     };
 
     // 1) Store first, so a lead is never lost even if email fails.
@@ -222,7 +223,8 @@ function buyerBody_(data) {
     answersText_(data),
     '',
     'Submitted: ' + data.timestamp,
-    'Consent given on the form at submission time (text stored with the lead).'
+    'Consent given on the form at submission time (text stored with the lead).',
+    'TrustedForm certificate: ' + (data.trustedform_cert_url || '(none)')
   ].join('\n');
 }
 
@@ -245,6 +247,7 @@ function ownerBody_(data, sendToBuyer) {
     'Campaign: ' + (data.utm_campaign || '-') + ' | source: ' + (data.utm_source || '-') +
       ' | adset: ' + (data.adset_id || '-') + ' | ad: ' + (data.ad_id || '-'),
     'Page: ' + (data.page_url || '-'),
+    'TrustedForm certificate: ' + (data.trustedform_cert_url || '(none)'),
     'Submitted: ' + data.timestamp
   ].join('\n');
 }
