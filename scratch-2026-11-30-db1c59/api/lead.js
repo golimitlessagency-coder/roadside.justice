@@ -24,6 +24,12 @@ const META_GRAPH_VERSION = 'v23.0';
 const sha256 = (v) => crypto.createHash('sha256').update(v).digest('hex');
 const hashed = (v) => (v ? [sha256(v)] : undefined);
 
+// Only accept a real TrustedForm certificate URL (it is shown to the buyer and stored in sheets).
+function tfCertUrl(v) {
+  const t = typeof v === 'string' ? v.trim() : '';
+  return /^https:\/\/cert\.trustedform\.com\/[A-Za-z0-9]{20,80}$/.test(t) ? t : '';
+}
+
 async function sendMetaEvent(lead, fbp, fbc) {
   const token = process.env.META_CAPI_TOKEN;
   if (!token || !lead.event_id) return;
@@ -215,6 +221,7 @@ module.exports = async function handler(req, res) {
     phone,
     email: s(d.email, 200),
     consent_text: consentRecord(d.consent_text),
+    trustedform_cert_url: tfCertUrl(d.trustedform_cert_url),
     event_id: s(d.event_id, 80),
     ip: (req.headers['x-forwarded-for'] || '').split(',')[0].trim(),
     user_agent: s(req.headers['user-agent'], 300),

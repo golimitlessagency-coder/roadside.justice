@@ -948,7 +948,7 @@
     Your <span class="hl-y">Estimate</span> Is Ready.<br>Where Should We Send It?
   </h2>
 
-  <form class="form-fields" id="lead-form" onsubmit="handleSubmit(event)" style="margin-top:24px;" novalidate>
+  <form class="form-fields" id="lead-form" data-tf-element-role="offer" onsubmit="handleSubmit(event)" style="margin-top:24px;" novalidate>
     <div class="field-row">
       <div class="fgroup">
         <label class="flabel" for="f-first">First Name *</label>
@@ -968,7 +968,7 @@
       <input class="finput" type="email" id="f-email" placeholder="jane@email.com" autocomplete="email">
     </div>
 
-    <p class="disclosure">
+    <p class="disclosure" data-tf-element-role="consent-language">
       By clicking "GET MY ESTIMATE NOW", I confirm the information above is mine and I give my express written consent to
       Roadside Justice and the participating law firms listed in our
       Partner List
@@ -985,7 +985,7 @@
       <input type="text" id="f-website" name="website" tabindex="-1" autocomplete="off">
     </div>
 
-    <button class="submit-btn" type="submit" id="submit-btn">GET MY ESTIMATE NOW</button>
+    <button class="submit-btn" type="submit" id="submit-btn" data-tf-element-role="submit">GET MY ESTIMATE NOW</button>
     <p id="submit-error" role="alert" style="display:none;margin-top:12px;color:#ffb4b4;font-size:14px;text-align:center;">
       Something went wrong sending your information. Please check your connection and tap the button again.
     </p>
@@ -1281,6 +1281,7 @@
       phone:             digits,
       email:             email,
       consent_text:      CONSENT_TEXT,
+      trustedform_cert_url: ((document.querySelector('#lead-form input[name^="xxTrustedFormCertUrl"]') || {}).value || ''),
       lead_status:       leadStatus,
       disqualify_reasons: disqualifyReasons,
       route_to:          routeTo,
@@ -1353,5 +1354,22 @@
     try { if (typeof gtag !== 'undefined') gtag(...args); } catch (_) {}
   }
 </script>
+
+<!-- TrustedForm -->
+<script type="text/javascript">
+(function() {
+var tf = document.createElement('script');
+tf.type = 'text/javascript';
+tf.async = true;
+tf.src = ("https:" == document.location.protocol ? 'https' : 'http') +
+'://api.trustedform.com/trustedform.js?field=xxTrustedFormCertUrl&use_tagged_consent=true&l=' +
+new Date().getTime() + Math.random();
+var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(tf, s);
+})();
+</script>
+<noscript>
+<img src='https://api.trustedform.com/ns.gif' alt="" />
+</noscript>
+<!-- End TrustedForm -->
 </body>
 </html>
