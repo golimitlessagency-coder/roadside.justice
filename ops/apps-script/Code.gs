@@ -223,8 +223,7 @@ function buyerBody_(data) {
     answersText_(data),
     '',
     'Submitted: ' + data.timestamp,
-    'Consent given on the form at submission time (text stored with the lead).',
-    'TrustedForm certificate: ' + (data.trustedform_cert_url || '(none)')
+    'Consent given on the form at submission time (text stored with the lead).'
   ].join('\n');
 }
 
