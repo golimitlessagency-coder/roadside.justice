@@ -151,7 +151,7 @@ const TRACKING_FIELDS = [
   'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
   'fbclid', 'gclid', 'campaign_id', 'adset_id', 'ad_id', 'placement',
 ];
-const ANSWER_FIELDS = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'accident_state'];
+const ANSWER_FIELDS = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'accident_state', 'who_in_accident'];
 
 function pick(d, fields) {
   const out = {};
@@ -222,6 +222,8 @@ module.exports = async function handler(req, res) {
     last_name: last,
     phone,
     email: s(d.email, 200),
+    injured_name: s(d.injured_name, 120),
+    injured_relationship: s(d.injured_relationship, 40),
     consent_text: consentRecord(d.consent_text),
     trustedform_cert_url: tfCertUrl(d.trustedform_cert_url),
     event_id: s(d.event_id, 80),
