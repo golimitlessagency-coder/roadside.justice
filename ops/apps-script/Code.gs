@@ -28,14 +28,16 @@ var LEAD_COLUMNS = [
   'disqualify_reasons', 'consent_text',
   'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
   'fbclid', 'gclid', 'campaign_id', 'adset_id', 'ad_id', 'placement',
-  'page_url', 'ip', 'user_agent', 'trustedform_cert_url'
+  'page_url', 'ip', 'user_agent', 'trustedform_cert_url',
+  'who_in_accident', 'injured_name', 'injured_relationship'
 ];
 
 // What the buyer is allowed to see (no tracking data, no IP, no unqualified or out-of-state leads).
 var BUYER_SHEET = 'Leads';
 var BUYER_COLUMNS = [
   'received_at', 'first_name', 'last_name', 'phone', 'email', 'accident_state',
-  'q1_timing', 'q2_injured', 'q3_fault', 'q4_medical', 'q5_has_lawyer'
+  'q1_timing', 'q2_injured', 'q3_fault', 'q4_medical', 'q5_has_lawyer',
+  'who_in_accident', 'injured_name', 'injured_relationship'
 ];
 
 var PARTIAL_COLUMNS = [
@@ -102,7 +104,9 @@ function doPost(e) {
       fbclid: data.fbclid, gclid: data.gclid, campaign_id: data.campaign_id,
       adset_id: data.adset_id, ad_id: data.ad_id, placement: data.placement,
       page_url: data.page_url, ip: data.ip, user_agent: data.user_agent,
-      trustedform_cert_url: data.trustedform_cert_url
+      trustedform_cert_url: data.trustedform_cert_url,
+      who_in_accident: data.who_in_accident, injured_name: data.injured_name,
+      injured_relationship: data.injured_relationship
     };
 
     // 1) Store first, so a lead is never lost even if email fails.
@@ -171,6 +175,10 @@ function sheet_(ss, name, columns) {
   if (sh.getLastRow() === 0) {
     sh.appendRow(columns);
     sh.setFrozenRows(1);
+  } else if (sh.getLastColumn() < columns.length) {
+    // Existing sheet from before new columns were added: write the missing header names.
+    var have = sh.getLastColumn();
+    sh.getRange(1, have + 1, 1, columns.length - have).setValues([columns.slice(have)]);
   }
   return sh;
 }
@@ -201,8 +209,19 @@ function prettyPhone_(p) {
   return d.length === 10 ? '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6) : String(p || '');
 }
 
+function whoText_(data) {
+  var who = data.who_in_accident || '-';
+  if (data.injured_name) {
+    return 'Who was in the accident: ' + who + '\n' +
+      'INJURED PERSON: ' + data.injured_name + ' (' + (data.injured_relationship || 'relative') + ' of ' +
+      data.first_name + ' ' + data.last_name + ', who filled out the form and is the contact below)';
+  }
+  return 'Who was in the accident: ' + who;
+}
+
 function answersText_(data) {
   return [
+    whoText_(data),
     'Accident timing: ' + (data.q1 || '-'),
     'Injured: ' + (data.q2 || '-'),
     'Fault: ' + (data.q3 || '-'),
