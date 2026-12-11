@@ -160,7 +160,7 @@ function pick(d, fields) {
 }
 
 /* ── ROUTING RULES (single source of truth on the server) ──────────────────
-   Qualified  = had an injury (q2 != "No"), not fully at fault (q3), not already represented (q5).
+   Qualified  = had an injury (q2 != "No") and not already represented (q5). Fault does not disqualify.
    Goes to the buyer ONLY when qualified AND the accident state is Connecticut.
    Everything else is still recorded and emailed to the owner only.        */
 // Connecticut area codes. A lead that says Connecticut but has a phone from another state is held for the owner.
@@ -169,7 +169,7 @@ const CT_AREA_CODES = ['203', '475', '860', '959'];
 function routeLead(a, phone) {
   const reasons = [];
   if (a.q2 === 'No')             reasons.push('no_injury');
-  if (a.q3 === 'Fully my fault') reasons.push('fully_at_fault');
+  // Fully-at-fault leads are sent to the buyer like any other qualified lead (owner's decision, Dec 2026).
   if (a.q5 === 'Yes')            reasons.push('already_represented');
   const qualified = reasons.length === 0;
   const isCT = a.accident_state === 'Connecticut';

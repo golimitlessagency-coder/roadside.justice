@@ -1348,7 +1348,6 @@
     /* Internal qualification — does not change the user flow */
     const disqualifyReasons = [];
     if (ans.q2 === 'No')             disqualifyReasons.push('no_injury');
-    if (ans.q3 === 'Fully my fault') disqualifyReasons.push('fully_at_fault');
     if (ans.q5 === 'Yes')            disqualifyReasons.push('already_represented');
     const leadStatus = disqualifyReasons.length === 0 ? 'qualified' : 'unqualified';
     const routeTo    = (ans.accident_state === 'Connecticut') ? 'primary_buyer' : 'other_state_buyer';
