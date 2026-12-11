@@ -163,13 +163,25 @@ function pick(d, fields) {
    Qualified  = had an injury (q2 != "No"), not fully at fault (q3), not already represented (q5).
    Goes to the buyer ONLY when qualified AND the accident state is Connecticut.
    Everything else is still recorded and emailed to the owner only.        */
-function routeLead(a) {
+// Connecticut area codes. A lead that says Connecticut but has a phone from another state is held for the owner.
+const CT_AREA_CODES = ['203', '475', '860', '959'];
+
+function routeLead(a, phone) {
   const reasons = [];
   if (a.q2 === 'No')             reasons.push('no_injury');
   if (a.q3 === 'Fully my fault') reasons.push('fully_at_fault');
   if (a.q5 === 'Yes')            reasons.push('already_represented');
   const qualified = reasons.length === 0;
   const isCT = a.accident_state === 'Connecticut';
+  if (qualified && isCT && !CT_AREA_CODES.includes(String(phone || '').slice(0, 3))) {
+    // Held: owner reviews it and decides whether to forward it to the buyer by hand.
+    return {
+      lead_status: 'qualified',
+      disqualify_reasons: [],
+      send_to_buyer: false,
+      route_to: 'HOLD_phone_not_CT_review_before_sending_to_buyer',
+    };
+  }
   return {
     lead_status: qualified ? 'qualified' : 'unqualified',
     disqualify_reasons: reasons,
@@ -213,7 +225,7 @@ module.exports = async function handler(req, res) {
   const invalid = !first || !last || phone.length !== 10 || /^1?555555/.test(phone);
   const routing = invalid
     ? { lead_status: 'invalid_submission', disqualify_reasons: ['invalid_fields'], send_to_buyer: false, route_to: 'owner_only_invalid' }
-    : routeLead(common);
+    : routeLead(common, phone);
 
   const lead = {
     ...common,
